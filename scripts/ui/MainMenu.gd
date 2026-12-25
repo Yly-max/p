@@ -6,12 +6,16 @@ const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
 const Daily = preload("res://scripts/data/DailyChallenge.gd")
+const LucianProgressBar = preload("res://scripts/ui/LucianProgressBar.gd")
+
+## Lucian UX/UI Prompt #372 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#372
 
 var _start_button: Button
 var _continue_button: Button
 var _daily_button: Button
 var _journal_button: Button
 var _daily_hint: Label
+var _star_bar
 var _char_button: Button
 var _help_button: Button
 var _quit_button: Button
@@ -54,7 +58,7 @@ func _build_content() -> void:
 	panel.anchor_right = 0.0
 	panel.anchor_bottom = 0.0
 	panel.offset_left = 84.0
-	panel.offset_top = 26.0
+	panel.offset_top = 18.0
 	panel.offset_right = 700.0
 	panel.offset_bottom = 668.0
 
@@ -78,7 +82,7 @@ func _build_content() -> void:
 
 	# 按钮组
 	var buttons := VBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 5)
+	buttons.add_theme_constant_override("separation", 4)
 	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(buttons)
 
@@ -122,6 +126,10 @@ func _build_content() -> void:
 	panel.add_child(_progress_label)
 	_daily_hint = UiKit.make_label("", 14, UiKit.C_ORANGE_DARK, true)
 	panel.add_child(_daily_hint)
+	_star_bar = LucianProgressBar.new()
+	_star_bar.custom_minimum_size = Vector2(360.0, 18.0)
+	_star_bar.configure(UiKit.C_ACCENT_PALE_2, UiKit.C_ORANGE, 6.0)
+	panel.add_child(_star_bar)
 
 	# 左下角版本信息
 	var footer := UiKit.make_label(I18n.t("menu_footer"), 15, Color("#C9D5E3"))
@@ -338,6 +346,8 @@ func _refresh_progress() -> void:
 		if GameManager.get_best_time(i) >= 0.0:
 			cleared += 1
 	_progress_label.text = I18n.t("menu_progress") % [cleared, Catalog.LEVELS.size(), GameManager.get_total_stars(), Catalog.LEVELS.size() * 3, GameManager.best_streak]
+	if _star_bar != null:
+		_star_bar.call_deferred("set_ratio", float(GameManager.get_total_stars()) / float(Catalog.LEVELS.size() * 3), true, true)
 	var next_idx := GameManager.next_unplayed_index()
 	var info: Dictionary = Catalog.LEVELS[next_idx]
 	_continue_button.text = "%s  ·  %s  %s" % [I18n.t("menu_continue"), str(info["id"]), I18n.level_name(next_idx)]

@@ -6,6 +6,9 @@ signal pause_requested
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const PauseButton = preload("res://scripts/ui/PauseButton.gd")
+const LucianToast = preload("res://scripts/ui/LucianToast.gd")
+
+## Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 
 const PANEL_BG := Color(0.176, 0.227, 0.294, 0.94)
 
@@ -115,19 +118,6 @@ func _ensure_built() -> void:
 	pause_button.pressed.connect(_on_pause_pressed)
 	row.add_child(pause_button)
 
-	# 检查点提示（仅作为游戏反馈，不是操作提示）
-	_toast_panel = UiKit.make_panel(PANEL_BG, UiKit.C_TEAL, 2, 12.0)
-	_toast_panel.add_child(UiKit.make_label(I18n.t("hud_checkpoint"), 18, UiKit.C_TEAL_LIGHT, true))
-	add_child(_toast_panel)
-	_toast_panel.anchor_left = 0.5
-	_toast_panel.anchor_top = 0.0
-	_toast_panel.anchor_right = 0.5
-	_toast_panel.anchor_bottom = 0.0
-	_toast_panel.offset_left = -112.0
-	_toast_panel.offset_top = 92.0
-	_toast_panel.offset_right = 112.0
-	_toast_panel.offset_bottom = 140.0
-	_toast_panel.modulate = Color(1, 1, 1, 0)
 
 
 func setup(_level_index: int, level_id: String, level_name: String, total_collectibles: int) -> void:
@@ -167,14 +157,10 @@ func set_time(seconds: float) -> void:
 
 
 func show_checkpoint() -> void:
-	if _toast_panel == null:
-		return
-	if _toast_tween != null and _toast_tween.is_valid():
-		_toast_tween.kill()
-	_toast_panel.modulate = Color(1, 1, 1, 1)
-	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.2)
-	_toast_tween.tween_property(_toast_panel, "modulate", Color(1, 1, 1, 0), 0.35)
+	var toast: Control = LucianToast.new()
+	toast.set("message", I18n.t("hud_checkpoint"))
+	toast.set("duration", 2.2)
+	add_child(toast)
 
 
 func _on_pause_pressed() -> void:

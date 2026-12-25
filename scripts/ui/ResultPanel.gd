@@ -5,7 +5,13 @@ signal next_requested
 signal retry_requested
 signal level_select_requested
 
+const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const UiKit = preload("res://scripts/ui/UiKit.gd")
+const Motion = preload("res://scripts/ui/LucianMotion.gd")
+const LucianProgressBar = preload("res://scripts/ui/LucianProgressBar.gd")
+
+## Lucian UX/UI Prompt #386 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#386
+## Lucian UX/UI Prompt #372 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#372
 
 var _level_label: Label
 var _time_label: Label
@@ -21,6 +27,8 @@ var _whisper_panel: PanelContainer
 var _whisper_label: Label
 var _note_panel: PanelContainer
 var _note_label: Label
+var _chapter_row: HBoxContainer
+var _chapter_bar
 var _next_button: Button
 var _retry_button: Button
 var _select_button: Button
@@ -169,6 +177,17 @@ func _build() -> void:
 	_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nbox.add_child(_note_label)
 
+	# 章节进度条（#372）
+	_chapter_row = HBoxContainer.new()
+	_chapter_row.add_theme_constant_override("separation", 10)
+	_chapter_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_chapter_row)
+	_chapter_row.add_child(UiKit.make_label(I18n.t("chapter_complete"), 12, UiKit.C_MUTED, true))
+	_chapter_bar = LucianProgressBar.new()
+	_chapter_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_chapter_bar.configure(Color("#E5D8C5"), UiKit.C_TEAL, 6.0)
+	_chapter_row.add_child(_chapter_bar)
+
 	_next_button = UiKit.make_button(I18n.t("result_next"), true, 560.0, 48.0, 20)
 	_next_button.pressed.connect(_on_next)
 	box.add_child(_next_button)
@@ -227,6 +246,15 @@ func open(data: Dictionary) -> void:
 	_note_panel.visible = note != ""
 	_note_panel.modulate = Color(1, 1, 1, 0)
 
+	var ch := int(data.get("chapter", -1))
+	if ch >= 0 and not bool(data.get("daily", false)):
+		var cleared := GameManager.chapter_cleared_count(ch)
+		_chapter_row.visible = true
+		_chapter_bar.ratio = float(maxi(0, cleared - 1)) / float(Catalog.LEVELS_PER_CHAPTER)
+		_chapter_bar.call_deferred("set_ratio", float(cleared) / float(Catalog.LEVELS_PER_CHAPTER), true, true)
+	else:
+		_chapter_row.visible = false
+
 	var has_next := bool(data.get("has_next", false))
 	_next_button.visible = has_next
 	if has_next:
@@ -255,8 +283,8 @@ func _play_reveal(stars: int) -> void:
 		var s: ColorRect = _stars[i]
 		s.scale = Vector2(0.2, 0.2)
 		_reveal_tween.tween_callback(_star_sfx.bind(i))
-		_reveal_tween.tween_property(s, "scale", Vector2(1.2, 1.2), 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_reveal_tween.tween_property(s, "scale", Vector2.ONE, 0.07)
+		# #386 解锁弹出：.75s cubic-bezier(.3,1.6,.5,1)
+		_reveal_tween.tween_property(s, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if _whisper_panel.visible:
 		_reveal_tween.tween_callback(_whisper_sfx)
 		_reveal_tween.tween_property(_whisper_panel, "modulate", Color(1, 1, 1, 1), 0.35)

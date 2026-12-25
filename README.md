@@ -50,6 +50,7 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 6. **每日一关**：按系统日期确定性抽取一关并可能水平镜像（物理完全对称，保证可解），每天一份固定挑战，记录今日最佳与连续打卡天数。
 7. **继续游戏**：主菜单首按钮直接显示下一关编号与名称，一键回到上次进度。
 8. **Godot 原生能力**：Tween 动效、程序化合成音效与 BGM（`AudioManager` 随章节切换舒缓/主旋律）、相机震屏、矩形粒子、ConfigFile 存档、Time 日期系统、InputMap 键盘/手柄/触屏重绑定、动态主题色。
+9. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 的令牌与动效曲线移植了 `#002` 按钮弹性反馈、`#039` 章节滑动指示条与 45ms 交错入场、`#372` 星数/章节进度条、`#386` 星级解锁弹出、`#435` 弹簧 Toast；保留矩形几何造型与动态主题色，所有移植处均标注 MIT License 来源。
 
 ![结算与寄语](screenshots/05_result.png)
 ![寄语册](screenshots/07_journal.png)

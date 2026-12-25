@@ -87,10 +87,10 @@ func _ready() -> void:
 	await _frames(12)
 	for ch in [0, 2, 5]:
 		select._set_chapter(ch, false)
-		await _frames(4)
+		await _frames(75)
 		await _shot("03_level_select_ch%d" % (ch + 1))
 	select._set_chapter(0, false)
-	await _frames(4)
+	await _frames(75)
 	await _shot("03_level_select")
 	select.queue_free()
 	await _frames(4)

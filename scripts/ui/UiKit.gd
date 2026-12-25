@@ -3,6 +3,11 @@ extends RefCounted
 ## 主题强调色（C_ORANGE 系列、C_BG、C_CREAM 等）会随当前角色颜色动态变化。
 
 const ThemePalette = preload("res://scripts/data/ThemePalette.gd")
+const LucianMotion = preload("res://scripts/ui/LucianMotion.gd")
+
+## Lucian UX/UI Prompt #002 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#002
+## Lucian UX/UI Prompt #372 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#372
+## Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 
 static var C_BG := Color("#FFF3E0")
 static var C_CREAM := Color("#FFF5E8")
@@ -167,6 +172,7 @@ static func make_button(text: String, primary: bool = false, min_width: float = 
 	b.add_theme_color_override("font_pressed_color", fg_pressed)
 	b.add_theme_color_override("font_focus_color", fg)
 	b.add_theme_color_override("font_disabled_color", fg_disabled)
+	LucianMotion.attach_button_motion(b, primary)
 	return b
 
 

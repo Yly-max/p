@@ -4,6 +4,9 @@ extends Control
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
+const Motion = preload("res://scripts/ui/LucianMotion.gd")
+
+## Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
 
 const CARD_SIZE := Vector2(222, 112)
 const TAB_COLS := 3
@@ -16,6 +19,8 @@ var _grid: GridContainer
 var _chapter_hint: Label
 var _unlocked_label: Label
 var _collected_label: Label
+var _tab_slider: ColorRect
+var _tab_prev := 0
 
 
 func _ready() -> void:
@@ -116,6 +121,12 @@ func _build_tabs() -> void:
 	_tab_box.add_theme_constant_override("v_separation", 8)
 	_tab_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tab_bar.add_child(_tab_box)
+	var slider_host := Control.new()
+	slider_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab_bar.add_child(slider_host)
+	slider_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tab_slider = UiKit.make_rect(UiKit.C_ORANGE, Vector2(10, 4))
+	slider_host.add_child(_tab_slider)
 
 	for i in range(Catalog.chapter_count()):
 		var title := I18n.chapter_title(i)
@@ -150,8 +161,11 @@ func _build_grid() -> void:
 
 
 func _set_chapter(chapter_index: int, focus_card: bool = true) -> void:
+	var direction := 1 if chapter_index > _chapter else -1
+	_tab_prev = _chapter
 	_chapter = clampi(chapter_index, 0, Catalog.chapter_count() - 1)
 	_refresh_tabs()
+	call_deferred("_move_slider", true)
 	_chapter_hint.text = "%s  ·  %s" % [I18n.chapter_title(_chapter), I18n.chapter_subtitle(_chapter)]
 
 	for child in _grid.get_children():
@@ -165,12 +179,45 @@ func _set_chapter(chapter_index: int, focus_card: bool = true) -> void:
 		_grid.add_child(card)
 		_cards.append(card)
 
+	animate_cards(direction)
 	if focus_card and not _cards.is_empty():
 		for card in _cards:
 			if not card.disabled:
 				card.call_deferred("grab_focus")
 				break
 
+
+## #039：滑动指示条 stretches & glides（0.5s spring），切换时卡片按 45ms 交错从方向滑入。
+func _move_slider(animate: bool) -> void:
+	if _tab_slider == null or _chapter >= _tab_buttons.size():
+		return
+	var tab: Button = _tab_buttons[_chapter]
+	var target_pos := Vector2(tab.position.x + 8.0, tab.position.y + tab.size.y - 5.0)
+	var target_size := Vector2(maxf(10.0, tab.size.x - 16.0), 4.0)
+	if not animate:
+		_tab_slider.position = target_pos
+		_tab_slider.size = target_size
+		return
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_tab_slider, "position", target_pos, Motion.DUR_SPRING).set_trans(Motion.SPRING_TRANS).set_ease(Motion.SPRING_MODE)
+	tw.tween_property(_tab_slider, "size", target_size, Motion.DUR_SPRING).set_trans(Motion.SPRING_TRANS).set_ease(Motion.SPRING_MODE)
+
+
+func animate_cards(direction: int) -> void:
+	call_deferred("_animate_cards_deferred", direction)
+
+
+func _animate_cards_deferred(direction: int) -> void:
+	for i in range(_cards.size()):
+		var card: Control = _cards[i]
+		var base := card.position
+		card.position = base + Vector2(direction * 70.0, 0.0)
+		card.modulate.a = 0.0
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(card, "position", base, 0.55 + float(i) * 0.01).set_trans(Motion.SPRING_TRANS).set_ease(Motion.SPRING_MODE).set_delay(float(i) * Motion.STAGGER)
+		tw.tween_property(card, "modulate:a", 1.0, 0.35).set_trans(Motion.EASE_TRANS).set_ease(Motion.EASE_MODE).set_delay(float(i) * Motion.STAGGER)
 
 func _refresh_tabs() -> void:
 	for i in range(_tab_buttons.size()):
@@ -249,7 +296,6 @@ func _make_card(index: int, info: Dictionary) -> Button:
 	name_label.clip_text = true
 	top_row.add_child(name_label)
 
-	# 三星行
 	var star_row := HBoxContainer.new()
 	star_row.add_theme_constant_override("separation", 4)
 	star_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -324,3 +370,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		GameManager.goto_menu()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused != null and _tab_buttons.has(focused):
+			var delta := -1 if event.is_action_pressed("ui_left") else 1
+			var next := wrapi(_chapter + delta, 0, _tab_buttons.size())
+			_set_chapter(next, false)
+			_tab_buttons[next].call_deferred("grab_focus")
+			get_viewport().set_input_as_handled()

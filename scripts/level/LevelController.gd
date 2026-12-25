@@ -213,6 +213,7 @@ func _on_goal_reached() -> void:
 		"streak": int(result.get("streak", 0)),
 		"daily_days": int(result.get("daily_days", 0)),
 		"par": float(result.get("par", 0.0)),
+		"chapter": int(level_info["chapter"]),
 		"has_next": has_next,
 		"next_name": I18n.level_name(level_index + 1) if has_next else "",
 	}

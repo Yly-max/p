@@ -4,6 +4,9 @@ extends Control
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
+const Motion = preload("res://scripts/ui/LucianMotion.gd")
+
+## Lucian UX/UI Prompt #386 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#386
 
 
 func _ready() -> void:
@@ -94,6 +97,9 @@ func _make_chapter(chapter: int) -> PanelContainer:
 	note_panel.add_child(note_label)
 	if GameManager.is_chapter_complete(chapter):
 		note_label.text = I18n.t("result_chapter_note") + "  ·  " + I18n.chapter_note(chapter)
+		var tw := note_panel.create_tween()
+		tw.tween_property(note_panel, "modulate", Color(1.15, 1.12, 1.0, 1.0), 0.25).set_trans(Motion.EASE_TRANS).set_ease(Motion.EASE_MODE)
+		tw.tween_property(note_panel, "modulate", Color(1, 1, 1, 1), 0.65).set_trans(Motion.EASE_TRANS).set_ease(Motion.EASE_MODE)
 	else:
 		note_label.text = I18n.t("journal_note_locked")
 		note_label.add_theme_color_override("font_color", UiKit.C_MUTED)
