@@ -1,0 +1,361 @@
+extends Node
+## 无头自动检查：200 关解析与实例化、输入映射、多语言、角色与主题色系统、特效与 UI 结构。
+
+const Catalog = preload("res://scripts/level/LevelCatalog.gd")
+const LevelBuilder = preload("res://scripts/level/LevelBuilder.gd")
+const LevelRootScene = preload("res://scenes/level/LevelRoot.tscn")
+const UiKit = preload("res://scripts/ui/UiKit.gd")
+const Characters = preload("res://scripts/data/CharacterCatalog.gd")
+
+var failures: Array = []
+var checks := 0
+
+
+func _ready() -> void:
+	var old_persist: bool = GameManager.persistence_enabled
+	var old_unlocked: int = GameManager.unlocked
+	var old_best: Dictionary = GameManager.best.duplicate(true)
+	var old_touch_mode: String = GameManager.touch_mode
+	var old_language: String = GameManager.language
+	var old_bindings: Dictionary = GameManager.key_bindings.duplicate(true)
+	var old_transition: bool = SceneTransition.transition_enabled
+	var old_char: String = GameManager.character_id
+	var old_colors: Dictionary = GameManager.character_colors.duplicate(true)
+
+	GameManager.persistence_enabled = false
+	GameManager.unlocked = 1
+	GameManager.best = {}
+	GameManager.has_checkpoint = false
+	GameManager.touch_mode = "auto"
+	GameManager.language = "zh_CN"
+	GameManager.key_bindings = {}
+	GameManager.character_id = "orange"
+	GameManager.character_colors = {}
+	GameManager.apply_character_theme()
+	GameManager.set_language("zh_CN")
+	GameManager.reset_key_bindings()
+	SceneTransition.transition_enabled = false
+
+	await _run_all()
+
+	GameManager.persistence_enabled = old_persist
+	GameManager.unlocked = old_unlocked
+	GameManager.best = old_best
+	GameManager.has_checkpoint = false
+	GameManager.touch_mode = old_touch_mode
+	GameManager.set_language(old_language)
+	GameManager.key_bindings = old_bindings
+	GameManager.character_id = old_char
+	GameManager.character_colors = old_colors
+	GameManager.apply_character_theme()
+	GameManager._apply_input_layout()
+	SceneTransition.transition_enabled = old_transition
+	GameManager.set_paused(false)
+
+	print("")
+	print("========================================")
+	print("检查项：%d，失败：%d" % [checks, failures.size()])
+	if failures.is_empty():
+		print("RESULT: ALL PASS")
+	else:
+		for f in failures:
+			print("  - " + str(f))
+		print("RESULT: FAILED")
+	print("========================================")
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _check(cond: bool, msg: String) -> void:
+	checks += 1
+	if not cond:
+		failures.append(msg)
+		print("  [FAIL] " + msg)
+
+
+func _wait_physics(n: int) -> void:
+	for i in range(n):
+		await get_tree().physics_frame
+
+
+func _load_level(index: int):
+	GameManager.current_level_index = index
+	GameManager.run_elapsed = 0.0
+	GameManager.has_checkpoint = false
+	GameManager.run_checkpoint = Vector2.ZERO
+	var root = LevelRootScene.instantiate()
+	add_child(root)
+	await get_tree().process_frame
+	await _wait_physics(2)
+	return root
+
+
+func _free_level(root) -> void:
+	root.queue_free()
+	await get_tree().process_frame
+	await get_tree().physics_frame
+
+
+func _find_by_script(nodes: Array, suffix: String) -> Array:
+	var found: Array = []
+	for n in nodes:
+		var script = n.get_script()
+		if script != null and str(script.resource_path).ends_with(suffix):
+			found.append(n)
+	return found
+
+
+func _count_key_events(action: String) -> int:
+	var count := 0
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			count += 1
+	return count
+
+
+func _count_joypad_events(action: String) -> int:
+	var count := 0
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
+			count += 1
+	return count
+
+
+func _action_has_key(action: String, keycode: int) -> bool:
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey and ev.physical_keycode == keycode:
+			return true
+	return false
+
+
+func _run_all() -> void:
+	print("== 1. 关卡目录与解析校验 ==")
+	_check(Catalog.LEVELS.size() == 200, "应有 200 个关卡，当前 %d" % Catalog.LEVELS.size())
+	_check(Catalog.CHAPTERS.size() == 10, "应有 10 个章节")
+	for ci in range(Catalog.chapter_count()):
+		_check(Catalog.chapter_indices(ci).size() == 20, "第 %d 章应有 20 关" % (ci + 1))
+	var plat_total := 0
+	var haz_levels := 0
+	var spring_levels := 0
+	for i in range(Catalog.LEVELS.size()):
+		var info: Dictionary = Catalog.LEVELS[i]
+		var data: Dictionary = LevelBuilder.parse_level(str(info["file"]))
+		if not bool(data["ok"]):
+			_check(false, "%s 解析失败：%s" % [str(info["id"]), "; ".join(data["errors"])])
+			continue
+		checks += 1
+		if data["collectible_cells"].size() != 3:
+			_check(false, "%s 应有 3 枚收集品" % str(info["id"]))
+		plat_total += data["platforms"].size()
+		if not data["hazards"].is_empty():
+			haz_levels += 1
+		if not data["spring_cells"].is_empty():
+			spring_levels += 1
+	_check(plat_total > 50, "200 关应包含大量移动平台，当前 %d" % plat_total)
+	_check(haz_levels >= 2, "含巡逻危险块的关卡应不少于 2，当前 %d" % haz_levels)
+	_check(spring_levels >= 45, "含弹簧的关卡应不少于 45，当前 %d" % spring_levels)
+	print("  关卡 200，移动平台合计 %d，巡逻关 %d，弹簧关 %d" % [plat_total, haz_levels, spring_levels])
+
+	print("== 2. 输入映射与时间格式化 ==")
+	for action in ["move_left", "move_right", "jump", "restart", "pause"]:
+		_check(InputMap.has_action(action), "缺少输入动作：%s" % action)
+	_check(_count_key_events("move_left") >= 2 and _count_joypad_events("move_left") >= 1, "move_left 应有键盘 + 手柄映射")
+	_check(_count_key_events("jump") >= 3 and _count_joypad_events("jump") >= 1, "jump 应有键盘 + 手柄映射")
+	_check(_action_has_key("move_left", KEY_A) and _action_has_key("move_left", KEY_LEFT), "move_left 键位应为 A / ←")
+	_check(_action_has_key("jump", KEY_SPACE) and _action_has_key("jump", KEY_W) and _action_has_key("jump", KEY_UP), "jump 键位应为 Space / W / ↑")
+	_check(_action_has_key("pause", KEY_ESCAPE), "pause 键位应为 Esc")
+	_check(GameManager.format_time(42.31) == "00:42.31", "format_time(42.31) 错误")
+	_check(GameManager.format_time(65.0) == "01:05.00", "format_time(65.0) 错误")
+	_check(GameManager.format_time(-1.0) == "--:--.--", "format_time(-1.0) 错误")
+
+	print("== 3. 全部 200 关实例化 ==")
+	for i in range(Catalog.LEVELS.size()):
+		var root = await _load_level(i)
+		if not bool(root._level_loaded):
+			_check(false, "关卡 %d (%s) 未成功加载" % [i, str(Catalog.LEVELS[i]["id"])])
+			await _free_level(root)
+			continue
+		checks += 3
+		if root.collected_total != 3:
+			_check(false, "关卡 %d 收集品数量不是 3" % i)
+		if root.player == null or root.hud == null or root.result_panel == null:
+			_check(false, "关卡 %d 组件不完整" % i)
+		if root.player.camera.limit_right != int(root.world_size.x):
+			_check(false, "关卡 %d 相机右边界错误" % i)
+		await _free_level(root)
+	print("  200 关实例化完成")
+
+	print("== 4. 跳跃、翻滚与可变跳（1-1） ==")
+	var root0 = await _load_level(0)
+	await _wait_physics(6)
+	var p = root0.player
+	_check(p.is_on_floor(), "主角应站在地面")
+	_check(p.collision.shape.size == Vector2(32, 32), "碰撞体应为 32x32")
+	var start_y: float = p.position.y
+	Input.action_press("jump")
+	var max_rot := 0.0
+	var min_y: float = start_y
+	for f in range(70):
+		await get_tree().physics_frame
+		max_rot = maxf(max_rot, absf(p.roll_pivot.rotation))
+		min_y = minf(min_y, p.position.y)
+	Input.action_release("jump")
+	await _wait_physics(20)
+	var full_height: float = start_y - min_y
+	_check(full_height > 95.0, "长按跳跃高度不足：%.1f" % full_height)
+	_check(max_rot > 4.0, "跳跃时未完成足够角度的翻滚：%.2f rad" % max_rot)
+	_check(absf(p.roll_pivot.rotation) < 0.01, "落地后翻滚角度应归零")
+	await _wait_physics(4)
+	var start_y2: float = p.position.y
+	Input.action_press("jump")
+	await _wait_physics(2)
+	Input.action_release("jump")
+	var min_y2: float = start_y2
+	for f in range(40):
+		await get_tree().physics_frame
+		min_y2 = minf(min_y2, p.position.y)
+	var short_height: float = start_y2 - min_y2
+	_check(full_height > short_height + 30.0, "可变跳未生效：长跳 %.1f，短跳 %.1f" % [full_height, short_height])
+	await _wait_physics(20)
+	root0._open_pause()
+	_check(get_tree().paused and root0.pause_menu.visible, "暂停菜单应打开并暂停场景树")
+	root0._on_pause_resume()
+	_check((not get_tree().paused) and (not root0.pause_menu.visible), "继续游戏应恢复场景树并隐藏暂停菜单")
+	var gdata: Dictionary = LevelBuilder.parse_level(str(Catalog.LEVELS[0]["file"]))
+	var gcell: Vector2i = gdata["goal_cell"]
+	p.position = Vector2((gcell.x + 0.5) * 40.0, (gcell.y + 1) * 40.0 - 16.0)
+	p.velocity = Vector2.ZERO
+	await _wait_physics(6)
+	_check(root0.level_finished and root0.result_panel.visible, "到达终点应完成关卡并显示结算")
+	_check(GameManager.unlocked >= 2 and GameManager.get_best_time(0) >= 0.0, "通关应解锁下一关并记录最佳时间")
+	await _free_level(root0)
+
+	print("== 5. 角色与主题色系统 ==")
+	_check(Characters.CHARACTERS.size() == 8, "应有 8 个预设角色")
+	_check(UiKit.C_ORANGE.is_equal_approx(Color("#FF8A1F")), "默认主题色应为橙色")
+	GameManager.set_character("sky")
+	var sky: Color = Characters.default_color("sky")
+	_check(GameManager.character_id == "sky", "应能切换到天蓝角色")
+	_check(UiKit.C_ORANGE.is_equal_approx(sky), "切换角色后主题色应随之改变")
+	_check(UiKit.C_BG.b > UiKit.C_BG.r, "天蓝角色的背景应偏蓝")
+	GameManager.set_character_color(Color("#20C47A"))
+	_check(GameManager.is_custom_color() and UiKit.C_ORANGE.is_equal_approx(Color("#20C47A")), "自定义颜色应生效并同步主题色")
+	root0 = await _load_level(0)
+	_check(root0.player.art.BODY.is_equal_approx(Color("#20C47A")), "关卡主角应使用当前角色颜色")
+	_check(root0.player.art.OUTLINE.get_luminance() < root0.player.art.BODY.get_luminance(), "描边应比主体更暗")
+	await _free_level(root0)
+	GameManager.reset_character_color()
+	_check(not GameManager.is_custom_color() and UiKit.C_ORANGE.is_equal_approx(sky), "恢复默认色后应回到角色预设色")
+	GameManager.set_character("orange")
+	GameManager.reset_character_color()
+	_check(UiKit.C_ORANGE.is_equal_approx(Color("#FF8A1F")), "切回橙色角色后主题色应恢复")
+
+	print("== 6. 设备识别、触屏按键与音效 ==")
+	_check(not GameManager.is_mobile_device(), "Windows 上不应被识别为移动设备")
+	_check(not GameManager.should_use_touch_controls(), "自动模式下电脑端不应显示触控按键")
+	var root6 = await _load_level(20)
+	_check(root6.touch_controls != null and not root6.touch_controls.visible, "自动模式下电脑端触屏层应隐藏")
+	GameManager.touch_mode = "on"
+	root6.touch_controls.set_active(true)
+	_check(root6.touch_controls.visible, "开启触屏按键后触屏层应显示")
+	var btn_jump = root6.touch_controls.get_node_or_null("BtnJump")
+	_check(btn_jump != null and str(btn_jump.action) == "jump", "触屏跳跃键应绑定 jump")
+	if btn_jump != null:
+		var vis_jump = btn_jump.get_meta("visual")
+		btn_jump.pressed.emit()
+		await _wait_physics(1)
+		_check(bool(vis_jump.get("pressed_state")), "按下跳跃键后视觉应进入按下态")
+		btn_jump.released.emit()
+		await _wait_physics(1)
+		_check(not bool(vis_jump.get("pressed_state")), "松开跳跃键后视觉应恢复常态")
+	GameManager.touch_mode = "auto"
+	root6.touch_controls.set_active(true)
+	await _free_level(root6)
+	_check(AudioManager.bgm_enabled, "默认应开启 BGM")
+	AudioManager.set_bgm_enabled(false)
+	_check(not AudioManager.bgm_enabled, "应能关闭 BGM")
+	AudioManager.set_bgm_enabled(true)
+	_check(SceneTransition.get("_rect") != null, "场景淡入淡出层应存在")
+
+	print("== 7. 多语言、重绑定与特效 ==")
+	_check(I18n.LANGUAGES.size() == 4, "应有 4 种语言")
+	_check(I18n.level_name(0) == "初次起跳" and I18n.level_name(199) == "终焉之巅", "中文关卡名错误：%s / %s" % [I18n.level_name(0), I18n.level_name(199)])
+	_check(I18n.chapter_title(9) == "第十章 · 终焉圣殿", "中文第十章标题错误")
+	GameManager.set_language("en")
+	_check(I18n.t("menu_start") == "Start Game", "英文菜单文案错误")
+	_check(I18n.level_name(0) == "First Leap", "英文关卡名错误：%s" % I18n.level_name(0))
+	_check(I18n.level_name(199).length() > 4 and I18n.level_name(199) != I18n.level_name(0), "英文终章关卡名错误：%s" % I18n.level_name(199))
+	_check(I18n.chapter_title(0) == "Chapter 1 · Meadow Start", "英文章节标题错误")
+	GameManager.set_language("ja")
+	_check(I18n.t("menu_help") == "操作説明", "日文文案错误")
+	GameManager.set_language("ko")
+	_check(I18n.t("menu_start") == "게임 시작", "韩文文案错误")
+	GameManager.set_language("zh_CN")
+	GameManager.begin_rebind("jump")
+	GameManager.finish_rebind(KEY_J)
+	_check(_action_has_key("jump", KEY_J), "重绑定后应响应新按键 J")
+	GameManager.reset_key_bindings()
+	_check(_action_has_key("jump", KEY_SPACE), "恢复默认后 Space 应恢复")
+	var haz_idx := -1
+	for i in range(Catalog.LEVELS.size()):
+		var dd: Dictionary = LevelBuilder.parse_level(str(Catalog.LEVELS[i]["file"]))
+		if not dd["hazards"].is_empty():
+			haz_idx = i
+			break
+	_check(haz_idx >= 0, "200 关中应存在巡逻危险块")
+	var root7 = await _load_level(maxi(0, haz_idx))
+	var hazards: Array = _find_by_script(root7.get_node("Entities").get_children(), "MovingHazard.gd")
+	_check(not hazards.is_empty(), "含 hazard 指令的关卡应实例化巡逻危险块")
+	if root7.effects != null:
+		var before: int = root7.effects.get_child_count()
+		root7.effects.burst(Vector2(100, 100), Color("#FF8A1F"), 4, 80.0, 0.3, 4.0)
+		await _wait_physics(1)
+		_check(root7.effects.get_child_count() > before, "粒子效果应生成子节点")
+	await _free_level(root7)
+
+	print("== 8. 新机关：齿轮锯 / 传送门 / 开关闸门 / 冰面 ==")
+	var has_saw := false
+	var has_portal := false
+	var has_switch := false
+	var has_ice := false
+	var grids_seen := {}
+	for i in range(Catalog.LEVELS.size()):
+		var dd: Dictionary = LevelBuilder.parse_level(str(Catalog.LEVELS[i]["file"]))
+		if not dd["saw_cells"].is_empty() or not dd["saws"].is_empty():
+			has_saw = true
+		if not dd["portals"].is_empty():
+			has_portal = true
+		if not dd["switch_cells"].is_empty() and not dd["gate_cells"].is_empty():
+			has_switch = true
+		if not dd["ice_cells"].is_empty():
+			has_ice = true
+		var sig := str(dd["rows"]) + "|" + str(dd["portals"]) + "|" + str(dd["platforms"]) + "|" + str(dd["saws"])
+		_check(not grids_seen.has(sig), "关卡 %d 与其他关卡布局重复" % i)
+		grids_seen[sig] = true
+	_check(has_saw, "应存在齿轮锯关卡")
+	_check(has_portal, "应存在传送门关卡")
+	_check(has_switch, "应存在开关与闸门关卡")
+	_check(has_ice, "应存在冰面关卡")
+	var probe_idx := -1
+	for i in range(Catalog.LEVELS.size()):
+		var dd: Dictionary = LevelBuilder.parse_level(str(Catalog.LEVELS[i]["file"]))
+		if not dd["portals"].is_empty() and not dd["switch_cells"].is_empty() and not dd["saw_cells"].is_empty():
+			probe_idx = i
+			break
+	# 分别取含传送门、开关、冰面的关卡做实例化验证
+	for kind in ["portal", "switch", "ice", "saw"]:
+		var target := -1
+		for i in range(Catalog.LEVELS.size()):
+			var dd: Dictionary = LevelBuilder.parse_level(str(Catalog.LEVELS[i]["file"]))
+			var hit: bool = (kind == "portal" and not dd["portals"].is_empty()) or (kind == "switch" and not dd["switch_cells"].is_empty()) or (kind == "ice" and not dd["ice_cells"].is_empty()) or (kind == "saw" and not dd["saw_cells"].is_empty())
+			if hit:
+				target = i
+				break
+		_check(target >= 0, "应找到含 %s 的关卡" % kind)
+		if target >= 0:
+			var rk = await _load_level(target)
+			var ents: Array = rk.get_node("Entities").get_children()
+			var suffixes := {"portal": "Portal.gd", "switch": "SwitchPlate.gd", "ice": "IceBlock.gd", "saw": "GearSaw.gd"}
+			var suffix: String = str(suffixes[kind])
+			var parent_node := rk.get_node("Solids") if kind == "ice" else rk.get_node("Entities")
+			_check(not _find_by_script(parent_node.get_children(), suffix).is_empty(), "%s 机关未正确实例化" % kind)
+			await _free_level(rk)
