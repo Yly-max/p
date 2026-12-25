@@ -44,7 +44,7 @@ func _on_body_entered(body) -> void:
 	queue_redraw()
 	_burst(global_position + Vector2(0, -10), ACTIVE, 10, 100.0, 0.45, 5.0)
 	if AudioManager != null:
-		AudioManager.play_sfx("checkpoint", -8.0, 1.2)
+		AudioManager.play_sfx("switch", -9.0)
 	switch_activated.emit(self)
 
 

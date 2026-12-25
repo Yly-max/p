@@ -1,12 +1,12 @@
 extends Control
-## 关卡选择：10 个章节 × 20 关，共 200 关。保持原有卡片风格，改为 4×5 紧凑卡片一次展示整章。
+## 关卡选择：6 个章节 × 10 关，共 60 关。卡片显示星级、收集与寄语解锁状态。
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
 
-const CARD_SIZE := Vector2(278, 88)
-const TAB_COLS := 5
+const CARD_SIZE := Vector2(222, 112)
+const TAB_COLS := 3
 
 var _chapter := 0
 var _cards: Array = []
@@ -89,7 +89,7 @@ func _build_header() -> void:
 	progress_row.add_child(sep)
 	progress_row.add_child(_collected_label)
 	_unlocked_label.text = I18n.t("select_unlocked") % [GameManager.unlocked, Catalog.LEVELS.size()]
-	_collected_label.text = I18n.t("select_collected") % [GameManager.get_total_collected(), Catalog.LEVELS.size() * 3]
+	_collected_label.text = "★ %d / %d" % [GameManager.get_total_stars(), Catalog.LEVELS.size() * 3]
 
 	var back_button := UiKit.make_button(I18n.t("select_back"), false, 180.0, 40.0, 17)
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -108,17 +108,20 @@ func _build_tabs() -> void:
 	tab_bar.anchor_right = 1.0
 	tab_bar.anchor_bottom = 0.0
 	tab_bar.offset_top = 130.0
-	tab_bar.offset_bottom = 214.0
+	tab_bar.offset_bottom = 222.0
 
 	_tab_box = GridContainer.new()
 	_tab_box.columns = TAB_COLS
-	_tab_box.add_theme_constant_override("h_separation", 10)
-	_tab_box.add_theme_constant_override("v_separation", 6)
+	_tab_box.add_theme_constant_override("h_separation", 12)
+	_tab_box.add_theme_constant_override("v_separation", 8)
 	_tab_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tab_bar.add_child(_tab_box)
 
 	for i in range(Catalog.chapter_count()):
-		var tab := UiKit.make_button(I18n.chapter_title(i), false, 222.0, 38.0, 16)
+		var title := I18n.chapter_title(i)
+		if GameManager.is_chapter_complete(i):
+			title += "  ✓"
+		var tab := UiKit.make_button(title, false, 360.0, 38.0, 16)
 		tab.add_theme_constant_override("h_separation", 0)
 		tab.pressed.connect(_on_tab_pressed.bind(i))
 		_tab_box.add_child(tab)
@@ -133,15 +136,15 @@ func _build_grid() -> void:
 	center.anchor_top = 0.0
 	center.anchor_right = 1.0
 	center.anchor_bottom = 1.0
-	center.offset_left = 48.0
-	center.offset_top = 222.0
-	center.offset_right = -48.0
-	center.offset_bottom = -14.0
+	center.offset_left = 40.0
+	center.offset_top = 232.0
+	center.offset_right = -40.0
+	center.offset_bottom = -20.0
 
 	_grid = GridContainer.new()
-	_grid.columns = 4
-	_grid.add_theme_constant_override("h_separation", 14)
-	_grid.add_theme_constant_override("v_separation", 9)
+	_grid.columns = 5
+	_grid.add_theme_constant_override("h_separation", 16)
+	_grid.add_theme_constant_override("v_separation", 18)
 	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(_grid)
 
@@ -163,11 +166,18 @@ func _set_chapter(chapter_index: int, focus_card: bool = true) -> void:
 		_cards.append(card)
 
 	if focus_card and not _cards.is_empty():
-		_cards[0].call_deferred("grab_focus")
+		for card in _cards:
+			if not card.disabled:
+				card.call_deferred("grab_focus")
+				break
 
 
 func _refresh_tabs() -> void:
 	for i in range(_tab_buttons.size()):
+		var title := I18n.chapter_title(i)
+		if GameManager.is_chapter_complete(i):
+			title += "  ✓"
+		_tab_buttons[i].text = title
 		_apply_tab_style(_tab_buttons[i], i == _chapter)
 
 
@@ -193,6 +203,7 @@ func _make_card(index: int, info: Dictionary) -> Button:
 	var completed := GameManager.get_best_time(index) >= 0.0
 	var best_collected := GameManager.get_best_collected(index)
 	var best_time := GameManager.get_best_time(index)
+	var got_stars := GameManager.get_stars(index)
 
 	var card := Button.new()
 	card.custom_minimum_size = CARD_SIZE
@@ -213,57 +224,63 @@ func _make_card(index: int, info: Dictionary) -> Button:
 	var col_name := UiKit.C_TEXT_LIGHT if unlocked else Color("#8A7D6E")
 	var col_tag := Color("#B9C6D6") if unlocked else Color("#9A8D7D")
 	var col_info := Color("#D7E1EC") if unlocked else Color("#9A8D7D")
-	var col_badge := Color("#7FD8CF") if completed else (UiKit.C_ORANGE_LIGHT if unlocked else Color("#9A8D7D"))
-	var badge_text := I18n.t("select_cleared") if completed else (I18n.t("select_available") if unlocked else I18n.t("select_locked"))
 
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
+	margin.add_theme_constant_override("margin_left", 13)
+	margin.add_theme_constant_override("margin_right", 13)
+	margin.add_theme_constant_override("margin_top", 9)
+	margin.add_theme_constant_override("margin_bottom", 9)
 	card.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 3)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(box)
 
 	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
+	top_row.add_theme_constant_override("separation", 7)
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(top_row)
-	top_row.add_child(UiKit.make_label(str(info["id"]), 21, col_id, true))
-	var name_label := UiKit.make_label(I18n.level_name(index), 19, col_name, true)
+	top_row.add_child(UiKit.make_label(str(info["id"]), 19, col_id, true))
+	var name_label := UiKit.make_label(I18n.level_name(index), 18, col_name, true)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	top_row.add_child(name_label)
-	var badge := UiKit.make_label(badge_text, 12, col_badge, true)
-	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top_row.add_child(badge)
+
+	# 三星行
+	var star_row := HBoxContainer.new()
+	star_row.add_theme_constant_override("separation", 4)
+	star_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(star_row)
+	for j in range(3):
+		var sc: Color
+		if not unlocked:
+			sc = Color("#C5B7A5")
+		elif j < got_stars:
+			sc = UiKit.C_YELLOW
+		else:
+			sc = Color("#566B83")
+		var star := UiKit.make_rect(sc, Vector2(12, 12))
+		star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		star_row.add_child(star)
+	if completed:
+		var wm := UiKit.make_label(I18n.t("result_whisper"), 11, UiKit.C_TEAL_LIGHT, true)
+		wm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		star_row.add_child(wm)
 
 	var tag := UiKit.make_label(I18n.level_tagline(index), 12, col_tag)
 	tag.clip_text = true
 	tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tag.custom_minimum_size.y = 32
 	box.add_child(tag)
 
 	var bottom_row := HBoxContainer.new()
 	bottom_row.add_theme_constant_override("separation", 5)
 	bottom_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(bottom_row)
-	for j in range(3):
-		var pip_color: Color
-		if not unlocked:
-			pip_color = Color("#C5B7A5")
-		elif j < best_collected:
-			pip_color = UiKit.C_YELLOW
-		else:
-			pip_color = Color("#566B83")
-		var pip := UiKit.make_rect(pip_color, Vector2(9, 9))
-		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bottom_row.add_child(pip)
-
 	var bottom_spacer := UiKit.make_spacer(Vector2(0, 0))
 	bottom_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom_row.add_child(bottom_spacer)
@@ -274,9 +291,7 @@ func _make_card(index: int, info: Dictionary) -> Button:
 		best_text = I18n.t("select_not_cleared")
 	else:
 		best_text = I18n.t("select_locked_hint")
-	var best_label := UiKit.make_label(best_text, 13, col_info)
-	best_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bottom_row.add_child(best_label)
+	bottom_row.add_child(UiKit.make_label(best_text, 12, col_info))
 
 	if unlocked:
 		card.pressed.connect(_on_card_pressed.bind(index))

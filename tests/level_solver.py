@@ -17,7 +17,7 @@ LEVEL_DIR = ROOT / "data" / "levels"
 
 
 def _load_reach():
-    spec = importlib.util.spec_from_file_location("reach", ROOT / "tools" / "v2" / "reach.py")
+    spec = importlib.util.spec_from_file_location("reach", ROOT / "tools" / "v3" / "reach.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

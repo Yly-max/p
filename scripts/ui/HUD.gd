@@ -17,6 +17,8 @@ var _time_label: Label
 var _last_time_text := ""
 var _toast_panel: PanelContainer
 var _toast_tween: Tween
+var _streak_panel: PanelContainer
+var _streak_label: Label
 
 
 func _ready() -> void:
@@ -72,6 +74,19 @@ func _ensure_built() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 
+	# 连胜徽章（无死亡连过）
+	_streak_panel = UiKit.make_panel(UiKit.C_ORANGE, UiKit.C_ORANGE_DARK, 2, 10.0)
+	_streak_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_streak_panel.visible = false
+	row.add_child(_streak_panel)
+	var streak_box := HBoxContainer.new()
+	streak_box.add_theme_constant_override("separation", 6)
+	streak_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_streak_panel.add_child(streak_box)
+	streak_box.add_child(UiKit.make_label(I18n.t("hud_streak"), 12, UiKit.C_ACCENT_FG, true))
+	_streak_label = UiKit.make_label("0", 17, UiKit.C_ACCENT_FG, true)
+	streak_box.add_child(_streak_label)
+
 	# 收集面板
 	var col_panel := UiKit.make_panel(PANEL_BG, UiKit.C_SLATE_LIGHT, 2, 11.0)
 	col_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -122,6 +137,17 @@ func setup(_level_index: int, level_id: String, level_name: String, total_collec
 	_collected_label.text = "0 / %d" % total_collectibles
 	_last_time_text = ""
 	set_time(0.0)
+
+
+func set_streak(value: int) -> void:
+	if _streak_panel == null:
+		return
+	_streak_panel.visible = value > 0
+	_streak_label.text = "×%d" % value
+	if value > 0:
+		var tw := create_tween()
+		_streak_panel.scale = Vector2(1.18, 1.18)
+		tw.tween_property(_streak_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func set_collected(count: int) -> void:

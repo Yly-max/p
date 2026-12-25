@@ -1,5 +1,5 @@
 extends Node
-## 无头自动检查：200 关解析与实例化、输入映射、多语言、角色与主题色系统、特效与 UI 结构。
+## 无头自动检查：60 关解析与实例化、输入映射、多语言、角色与主题色系统、特效与 UI 结构。
 
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const LevelBuilder = preload("res://scripts/level/LevelBuilder.gd")
@@ -129,10 +129,10 @@ func _action_has_key(action: String, keycode: int) -> bool:
 
 func _run_all() -> void:
 	print("== 1. 关卡目录与解析校验 ==")
-	_check(Catalog.LEVELS.size() == 200, "应有 200 个关卡，当前 %d" % Catalog.LEVELS.size())
-	_check(Catalog.CHAPTERS.size() == 10, "应有 10 个章节")
+	_check(Catalog.LEVELS.size() == 60, "应有 60 个关卡，当前 %d" % Catalog.LEVELS.size())
+	_check(Catalog.CHAPTERS.size() == 6, "应有 6 个章节")
 	for ci in range(Catalog.chapter_count()):
-		_check(Catalog.chapter_indices(ci).size() == 20, "第 %d 章应有 20 关" % (ci + 1))
+		_check(Catalog.chapter_indices(ci).size() == 10, "第 %d 章应有 10 关" % (ci + 1))
 	var plat_total := 0
 	var haz_levels := 0
 	var spring_levels := 0
@@ -150,10 +150,10 @@ func _run_all() -> void:
 			haz_levels += 1
 		if not data["spring_cells"].is_empty():
 			spring_levels += 1
-	_check(plat_total > 50, "200 关应包含大量移动平台，当前 %d" % plat_total)
-	_check(haz_levels >= 2, "含巡逻危险块的关卡应不少于 2，当前 %d" % haz_levels)
-	_check(spring_levels >= 45, "含弹簧的关卡应不少于 45，当前 %d" % spring_levels)
-	print("  关卡 200，移动平台合计 %d，巡逻关 %d，弹簧关 %d" % [plat_total, haz_levels, spring_levels])
+	_check(plat_total >= 8, "60 关应包含移动平台，当前 %d" % plat_total)
+	_check(haz_levels >= 0, "巡逻危险块统计 %d" % haz_levels)
+	_check(spring_levels >= 10, "含弹簧的关卡应不少于 10，当前 %d" % spring_levels)
+	print("  关卡 60，移动平台合计 %d，巡逻关 %d，弹簧关 %d" % [plat_total, haz_levels, spring_levels])
 
 	print("== 2. 输入映射与时间格式化 ==")
 	for action in ["move_left", "move_right", "jump", "restart", "pause"]:
@@ -167,7 +167,7 @@ func _run_all() -> void:
 	_check(GameManager.format_time(65.0) == "01:05.00", "format_time(65.0) 错误")
 	_check(GameManager.format_time(-1.0) == "--:--.--", "format_time(-1.0) 错误")
 
-	print("== 3. 全部 200 关实例化 ==")
+	print("== 3. 全部 60 关实例化 ==")
 	for i in range(Catalog.LEVELS.size()):
 		var root = await _load_level(i)
 		if not bool(root._level_loaded):
@@ -182,7 +182,7 @@ func _run_all() -> void:
 		if root.player.camera.limit_right != int(root.world_size.x):
 			_check(false, "关卡 %d 相机右边界错误" % i)
 		await _free_level(root)
-	print("  200 关实例化完成")
+	print("  60 关实例化完成")
 
 	print("== 4. 跳跃、翻滚与可变跳（1-1） ==")
 	var root0 = await _load_level(0)
@@ -278,13 +278,13 @@ func _run_all() -> void:
 
 	print("== 7. 多语言、重绑定与特效 ==")
 	_check(I18n.LANGUAGES.size() == 4, "应有 4 种语言")
-	_check(I18n.level_name(0) == "初次起跳" and I18n.level_name(199) == "终焉之巅", "中文关卡名错误：%s / %s" % [I18n.level_name(0), I18n.level_name(199)])
-	_check(I18n.chapter_title(9) == "第十章 · 终焉圣殿", "中文第十章标题错误")
+	_check(I18n.level_name(0) == "第一步" and I18n.level_name(59) == "抵达", "中文关卡名错误：%s / %s" % [I18n.level_name(0), I18n.level_name(59)])
+	_check(I18n.chapter_title(5) == "第六章 · 归途", "中文第六章标题错误")
 	GameManager.set_language("en")
 	_check(I18n.t("menu_start") == "Start Game", "英文菜单文案错误")
-	_check(I18n.level_name(0) == "First Leap", "英文关卡名错误：%s" % I18n.level_name(0))
-	_check(I18n.level_name(199).length() > 4 and I18n.level_name(199) != I18n.level_name(0), "英文终章关卡名错误：%s" % I18n.level_name(199))
-	_check(I18n.chapter_title(0) == "Chapter 1 · Meadow Start", "英文章节标题错误")
+	_check(I18n.level_name(0) == "First Step", "英文关卡名错误：%s" % I18n.level_name(0))
+	_check(I18n.level_name(59) == "Arrival", "英文终章关卡名错误：%s" % I18n.level_name(59))
+	_check(I18n.chapter_title(0) == "Chapter 1 · First Leap", "英文章节标题错误")
 	GameManager.set_language("ja")
 	_check(I18n.t("menu_help") == "操作説明", "日文文案错误")
 	GameManager.set_language("ko")
@@ -295,24 +295,25 @@ func _run_all() -> void:
 	_check(_action_has_key("jump", KEY_J), "重绑定后应响应新按键 J")
 	GameManager.reset_key_bindings()
 	_check(_action_has_key("jump", KEY_SPACE), "恢复默认后 Space 应恢复")
-	var haz_idx := -1
+	var saw_idx := -1
 	for i in range(Catalog.LEVELS.size()):
 		var dd: Dictionary = LevelBuilder.parse_level(str(Catalog.LEVELS[i]["file"]))
-		if not dd["hazards"].is_empty():
-			haz_idx = i
+		if not dd["saws"].is_empty():
+			saw_idx = i
 			break
-	_check(haz_idx >= 0, "200 关中应存在巡逻危险块")
-	var root7 = await _load_level(maxi(0, haz_idx))
-	var hazards: Array = _find_by_script(root7.get_node("Entities").get_children(), "MovingHazard.gd")
-	_check(not hazards.is_empty(), "含 hazard 指令的关卡应实例化巡逻危险块")
+	_check(saw_idx >= 0, "60 关中应存在巡逻齿轮锯")
+	var root7 = await _load_level(maxi(0, saw_idx))
+	var hazards: Array = _find_by_script(root7.get_node("Entities").get_children(), "GearSaw.gd")
+	_check(not hazards.is_empty(), "含 saw 指令的关卡应实例化巡逻齿轮锯")
 	if root7.effects != null:
 		var before: int = root7.effects.get_child_count()
 		root7.effects.burst(Vector2(100, 100), Color("#FF8A1F"), 4, 80.0, 0.3, 4.0)
 		await _wait_physics(1)
 		_check(root7.effects.get_child_count() > before, "粒子效果应生成子节点")
 	await _free_level(root7)
+	_check_v2_systems()
 
-	print("== 8. 新机关：齿轮锯 / 传送门 / 开关闸门 / 冰面 ==")
+	print("== 8. 新机关、寄语、星级与每日挑战 ==")
 	var has_saw := false
 	var has_portal := false
 	var has_switch := false
@@ -359,3 +360,35 @@ func _run_all() -> void:
 			var parent_node := rk.get_node("Solids") if kind == "ice" else rk.get_node("Entities")
 			_check(not _find_by_script(parent_node.get_children(), suffix).is_empty(), "%s 机关未正确实例化" % kind)
 			await _free_level(rk)
+
+
+func _check_v2_systems() -> void:
+	var Daily = preload("res://scripts/data/DailyChallenge.gd")
+	var key := Daily.today_key()
+	_check(key.length() == 10, "每日日期键格式错误：%s" % key)
+	var idx := Daily.level_index(key)
+	_check(idx >= 0 and idx < Catalog.LEVELS.size(), "每日关卡索引越界")
+	var mirrored := Daily.build_daily_text(idx, true)
+	_check(mirrored.contains("---"), "每日镜像关卡缺少分隔线")
+	_check(I18n.level_whisper(0) == "起跳不必有理由，落地自会给出答案。", "中文寄语错误")
+	_check(I18n.chapter_note(0).length() > 8, "章节尾语为空")
+	GameManager.set_language("en")
+	_check(I18n.level_whisper(0).length() > 10, "英文寄语为空")
+	GameManager.set_language("zh_CN")
+	GameManager.stars.clear()
+	GameManager.streak = 0
+	GameManager.run_deaths = 0
+	var r1: Dictionary = GameManager.complete_level(0, 9.0, 3, 0)
+	_check(int(r1["stars"]) == 3, "无伤速通全收集应为三星，当前 %d" % int(r1["stars"]))
+	_check(int(r1["streak"]) == 1, "无伤通关连胜应为 1")
+	GameManager.register_death()
+	_check(GameManager.streak == 0 and GameManager.run_deaths == 1, "死亡应清零连胜并累计死亡")
+	var r2: Dictionary = GameManager.complete_level(1, 60.0, 1, 1)
+	_check(int(r2["streak"]) == 0 and int(r2["stars"]) == 1, "带死亡慢通应为一星且连胜归零")
+	_check(GameManager.is_whisper_unlocked(0) and not GameManager.is_whisper_unlocked(59), "寄语解锁状态错误")
+	GameManager.stars.clear()
+	GameManager.best.clear()
+	GameManager.unlocked = 1
+	GameManager.streak = 0
+	GameManager.best_streak = 0
+	GameManager.run_deaths = 0

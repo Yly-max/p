@@ -80,11 +80,19 @@ func _build_streams() -> void:
 	_streams["checkpoint"] = _make_sequence([659.25, 987.77], 0.08, "triangle", 0.30)
 	_streams["win"] = _make_sequence([523.25, 659.25, 783.99, 1046.5], 0.095, "triangle", 0.32)
 	_streams["click"] = _make_tone(700.0, 620.0, 0.04, "triangle", 0.20, 1.0)
+	_streams["star"] = _make_sequence([987.77, 1318.51], 0.07, "triangle", 0.28)
+	_streams["whisper"] = _make_sequence([523.25, 659.25, 783.99], 0.09, "sine", 0.20)
+	_streams["chapter"] = _make_sequence([440.0, 554.37, 659.25, 880.0], 0.11, "triangle", 0.26)
+	_streams["daily"] = _make_sequence([659.25, 880.0, 1174.66], 0.07, "triangle", 0.26)
+	_streams["portal"] = _make_tone(280.0, 1250.0, 0.16, "sine", 0.22, 1.0)
+	_streams["switch"] = _make_tone(520.0, 780.0, 0.09, "square", 0.18, 1.2)
 
 	# 轻量方波循环 BGM：16 个四分音符，约 4 秒，低音量不干扰音效
 	var melody := [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46,
 		523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33]
 	_bgm_streams["main"] = _make_loop(melody, 0.25, "square", 0.10)
+	var calm := [392.0, 523.25, 659.25, 523.25, 440.0, 587.33, 698.46, 587.33]
+	_bgm_streams["calm"] = _make_loop(calm, 0.34, "triangle", 0.09)
 
 
 func _make_stream(data: PackedByteArray) -> AudioStreamWAV:

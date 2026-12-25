@@ -41,7 +41,7 @@ func _ready() -> void:
 
 	_setup_ui()
 
-	level_data = LevelBuilder.parse_level(str(level_info["file"]))
+	level_data = LevelBuilder.parse_level(GameManager.level_file_for_current())
 	if not bool(level_data["ok"]):
 		_show_level_error(level_data["errors"])
 		return
@@ -76,9 +76,15 @@ func _ready() -> void:
 	if built["goal"] != null:
 		built["goal"].reached.connect(_on_goal_reached)
 
-	hud.setup(level_index, str(level_info["id"]), I18n.level_name(level_index), collected_total)
+	if GameManager.daily_mode:
+		hud.setup(level_index, I18n.t("daily_tag"), str(level_info["name"]), collected_total)
+	else:
+		hud.setup(level_index, str(level_info["id"]), I18n.level_name(level_index), collected_total)
 	hud.set_collected(0)
 	hud.set_time(GameManager.run_elapsed)
+	hud.set_streak(GameManager.streak)
+	if AudioManager != null:
+		AudioManager.play_bgm("calm" if int(level_info.get("chapter", 0)) == 5 else "main")
 
 	_respawn_timer = Timer.new()
 	_respawn_timer.one_shot = true
@@ -163,6 +169,7 @@ func _on_player_died() -> void:
 	if level_finished or respawning:
 		return
 	respawning = true
+	GameManager.register_death()
 	if AudioManager != null:
 		AudioManager.play_sfx("death")
 	if pause_menu != null:
@@ -188,16 +195,24 @@ func _on_goal_reached() -> void:
 	if touch_controls != null:
 		touch_controls.set_active(false)
 
-	var result: Dictionary = GameManager.complete_level(level_index, GameManager.run_elapsed, collected_count)
-	var has_next := level_index + 1 < Catalog.LEVELS.size()
+	var result: Dictionary = GameManager.complete_level(level_index, GameManager.run_elapsed, collected_count, GameManager.run_deaths)
+	var has_next := (not GameManager.daily_mode) and level_index + 1 < Catalog.LEVELS.size()
+	var is_chapter_end := (not GameManager.daily_mode) and (level_index % Catalog.LEVELS_PER_CHAPTER == Catalog.LEVELS_PER_CHAPTER - 1)
 	var data := {
-		"level_id": str(level_info["id"]),
-		"level_name": I18n.level_name(level_index),
+		"daily": GameManager.daily_mode,
+		"level_id": I18n.t("daily_tag") if GameManager.daily_mode else str(level_info["id"]),
+		"level_name": str(level_info["name"]) if GameManager.daily_mode else I18n.level_name(level_index),
+		"whisper": I18n.level_whisper(level_index),
+		"chapter_note": I18n.chapter_note(int(level_info["chapter"])) if is_chapter_end and bool(result.get("chapter_complete", false)) else "",
 		"time": GameManager.run_elapsed,
 		"best_time": float(result["best_time"]),
 		"collected": collected_count,
 		"total": collected_total,
 		"new_best_time": bool(result["new_best_time"]),
+		"stars": int(result.get("stars", 0)),
+		"streak": int(result.get("streak", 0)),
+		"daily_days": int(result.get("daily_days", 0)),
+		"par": float(result.get("par", 0.0)),
 		"has_next": has_next,
 		"next_name": I18n.level_name(level_index + 1) if has_next else "",
 	}

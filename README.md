@@ -1,13 +1,13 @@
 # 橙方跃动 · Orange Roll
 
-操控会翻滚跳跃的方块主角，在 **10 大章节、200 个互不重复的矩形几何关卡** 中跑跳、收集并抵达青色终点；可随时更换角色并自由自定义主题色。
+操控会翻滚跳跃的方块主角，在 **6 个章节、60 个逐关手工设计的矩形几何关卡** 中跑跳、收集并抵达青色终点。每一关都很短，都有明确的「一关一题」和一句通关寄语；配合星级、无伤连胜、寄语册与每日一关，让每一步都有继续走下去的理由。
 
 - 引擎：Godot 4.7.2 stable（GDScript，GL Compatibility）
-- 平台：Windows 与 Android 双端适配，自动识别设备；Web 版可直接静态托管
+- 平台：Windows 与 Android 双端适配；Web 版可直接静态托管
 - 分辨率：1280×720，40px 网格；Android 传感器横屏
-- 内容：**200 个独立设计关卡、600 枚收集品、15 类机关**；**8 位预设角色 + 自由配色**
-- 语言：简体中文 / English / 日本語 / 한국어，主菜单右上角切换
-- 美术：零外部图片，主角、机关、地形、背景、角色界面全部由矩形绘制/拼成
+- 内容：**60 个独立关卡、180 枚收集品、60 句通关寄语、6 段章节尾语、15 类机关**；**8 位预设角色 + 自由配色**
+- 语言：简体中文 / English / 日本語 / 한국어（含寄语与章节尾语）
+- 美术：零外部图片，主角、机关、地形、背景、界面全部由矩形绘制/拼成
 
 ![主菜单](screenshots/01_main_menu.png)
 ![角色选择](screenshots/01c_character_orange.png)
@@ -16,10 +16,10 @@
 
 仓库：<https://github.com/Yly-max/p>　·　发行版：<https://github.com/Yly-max/p/releases>
 
-| 平台 | 直接下载（v1.3.0） |
+| 平台 | 直接下载（v2.0.0） |
 | --- | --- |
-| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v1.3.0/OrangeRoll.exe) |
-| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v1.3.0/OrangeRoll.apk) |
+| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.0.0/OrangeRoll.exe) |
+| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.0.0/OrangeRoll.apk) |
 | 源码（Git） | `git clone https://github.com/Yly-max/p.git` |
 
 构建产物不纳入 Git 仓库，统一以 GitHub Release 附件形式发行；`build/Web/` 可从源码按下方导出命令重新生成。
@@ -38,30 +38,36 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 
 存档与设置保存在 `user://save.cfg`。
 
-## 关卡设计：200 关不重复
+## 为什么值得继续玩下去
 
-- **前 12 关保留原版设计**：1-1 初次起跳、1-2 弹簧之上、1-4 移动节拍、2-1 向上攀登、2-4 升降之间为原版关卡原文恢复；其余 7 关按原目录的玩法、名称与视觉风格复原。
-- **后 188 关逐关独立设计**：`tools/v2/` 提供 48 个横版玩法构件 + 6 类立体塔构造器，每一关由独立命名的构件序列与参数手写编排；生成器执行结构校验、物理可达性求解（终点 + 3 枚收集品 + 全部开关可达）与 200 关两两机关布局相似度去重（最大重合度 0.737，网格尺寸 71 种，绝无模板复用）。
-- 每关 3 枚收集品，由求解器放在可达路径上；自动存档最佳时间与最高收集数；通关解锁下一关。
+这不是「把障碍排成一长条」的关卡合集，而是一段有节奏、有回声的 60 步旅程：
 
-## 十章内容
+1. **一关一题，短而精**：每关 34–42 格宽、30–90 秒可通关，起承转合清晰；收集品放在跳跃弧线与安全落点上，负责引导路线，而不是硬塞在角落。第一章完全不放致命机关，先把手感与信任建立起来。
+2. **通关寄语（60 句独立文案）**：每通一关，结算面板用 Tween 逐颗点亮星级，再淡入属于这一关的一句话；每章第 10 关全通后额外解锁一段「章节尾语」，六章连起来是一条完整的暗线。
+3. **寄语册**：主菜单可随时回看已收集的寄语，未解锁显示 `？？？`，形成叙事收集动力。
+4. **三星评价**：★1 通关 · ★2 收齐 3 枚收集品 · ★3 无死亡且不超过本关 par 时间；选关卡片显示星级，主菜单显示总星数（满分 180），给重玩一个明确目标。
+5. **无伤连胜**：连续无死亡通关累加连胜，HUD 实时显示并带缩放反馈；死亡清零，存档记录最高连胜。
+6. **每日一关**：按系统日期确定性抽取一关并可能水平镜像（物理完全对称，保证可解），每天一份固定挑战，记录今日最佳与连续打卡天数。
+7. **继续游戏**：主菜单首按钮直接显示下一关编号与名称，一键回到上次进度。
+8. **Godot 原生能力**：Tween 动效、程序化合成音效与 BGM（`AudioManager` 随章节切换舒缓/主旋律）、相机震屏、矩形粒子、ConfigFile 存档、Time 日期系统、InputMap 键盘/手柄/触屏重绑定、动态主题色。
 
-| 章节 | 玩法主题 | 核心机关 / 玩法 |
+![结算与寄语](screenshots/05_result.png)
+![寄语册](screenshots/07_journal.png)
+
+## 六章内容
+
+| 章节 | 玩法主题 | 代表关卡 |
 | --- | --- | --- |
-| 第一章 · 启程草原 | 跑跳、缺口、台阶与浮岛 | 原版 1-1 ~ 1-6 + 三连浅坑、错落群岛、长空拱桥、浮空阶梯等 |
-| 第二章 · 弹力天空 | 弹簧高台、渡河、单向平台 | 原版 2-1 ~ 2-6 + 连弹过河、云上渡河、三连弹珠、斜轨与弹簧等 |
-| 第三章 · 荆棘锯廊 | 尖刺与齿轮锯齿 | 静态锯齿、锯齿深坑、横向/垂直巡逻刃轮、锯轮云梯等 |
-| 第四章 · 碎裂寒冰 | 碎裂桥与冰面惯性 | 碎裂桥、碎裂阶梯、陷阱地板、冰面滑行、冰锯滑道等 |
-| 第五章 · 浮空轨道 | 移动平台与升降 | 高架轨道、低渡船、垂直升降、斜行平台、双轨接力、双竖井等 |
-| 第六章 · 云端阶梯 | 单向平台与立体攀登 | 之字云梯、云端浮桥、螺旋塔、弹珠塔、双井回廊等 |
-| 第七章 · 跃迁迷宫 | 成对传送门 | 传送越坑、上层密室、折返跃迁、三重跃迁、传送阶梯塔等 |
-| 第八章 · 机关工坊 | 开关与闸门解谜 | 压力开关、双闸联动、门后传送、锯齿密室、闸门通天塔等 |
-| 第九章 · 极速试炼 | 高密度连跑 | 疾风缺口、巡逻节拍、瞬移冲刺、全机关疾走、极速锯塔等 |
-| 第十章 · 终焉圣殿 | 全机关综合 | 圣殿长征、三重开关谜、通天塔 I/II、终焉传送塔、终焉之巅等 |
+| 第一章 · 起跳 | 跑跳、缺口、高低差与浮岛 | 第一步、三拍、浮岛、云下石阶、起跳毕业 |
+| 第二章 · 弹力 | 弹簧与单向平台，空间向上延伸 | 第一次弹起、穿云、连弹、云梯、弹力毕业 |
+| 第三章 · 锋芒 | 尖刺与齿轮锯齿，精确到「刚好」 | 红色警戒、锯齿初见、巡逻刃、低顶、锋芒毕业 |
+| 第四章 · 流转 | 冰面、碎裂与移动平台，借势与等时机 | 薄冰、冰面急停、渡船、升降、流转毕业 |
+| 第五章 · 折跃 | 传送门与开关闸门，空间与因果谜题 | 门之彼端、上层密室、开关、双闸一门、折跃毕业 |
+| 第六章 · 归途 | 全机关精炼综合与收束 | 回望、双线、时差、静默、抵达 |
 
 ![选关](screenshots/03_level_select.png)
 ![第三章选关](screenshots/03_level_select_ch3.png)
-![第十章选关](screenshots/03_level_select_ch10.png)
+![终章选关](screenshots/03_level_select_ch6.png)
 
 ## 机关一览（15 类）
 
@@ -81,19 +87,19 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 | `saw=` | 巡逻齿轮锯 | 旋转锯沿路径往返 |
 | `portal=` | 传送门 | 双向成对，彩色能量框，保留部分动量并带冷却防回弹 |
 
-![齿轮锯齿关](screenshots/level_053_saw.png)
-![传送门关](screenshots/level_133_portal.png)
-![开关闸门关](screenshots/level_153_switch.png)
-![冰面关](screenshots/level_073_ice.png)
+![齿轮锯齿关](screenshots/level_023_saw.png)
+![冰面关](screenshots/level_033_ice.png)
+![传送门关](screenshots/level_043_portal.png)
+![终章](screenshots/level_060_arrival.png)
 
 ## 角色管理与主题色
 
-主菜单 →「角色选择」进入独立界面（`scenes/CharacterSelect.tscn` + `scripts/ui/CharacterSelect.gd`）：
+主菜单 →「角色选择」：
 
-- **8 位预设角色**：橙方（默认）、晴空、樱桃、薄荷、藤紫、柠檬、樱花、石墨。所有角色共用同一套 5 矩形造型（描边 / 主体 / 高光 / 双眼），只改变配色。
-- **自由自定义颜色**：16 个推荐色一键套用，或拖动「色相 / 饱和度 / 明度」三条渐变滑杆实时预览；「恢复默认色」可清除自定义。
-- **主题色联动**：主角颜色即主题色——主菜单与选关背景、按钮与强调色、角色界面、关卡天空与矩形剪影、主角粒子与翻滚残影全部同步变化（`scripts/data/ThemePalette.gd` 由主体色推导整套调色板）；主角为蓝色时界面与关卡背景即为蓝色系。
-- 选择结果与自定义颜色写入存档；每个角色可单独保存自己的自定义颜色。
+- **8 位预设角色**：橙方（默认）、晴空、樱桃、薄荷、藤紫、柠檬、樱花、石墨。所有角色共用同一套 5 矩形造型，只改变配色。
+- **自由自定义颜色**：16 个推荐色 + 色相/饱和度/明度渐变滑杆实时预览；可恢复默认色。
+- **主题色联动**：主角颜色即主题色，主菜单、选关、角色界面、按钮强调色、关卡天空与剪影、粒子与残影全部同步变化。
+- 选择与自定义颜色写入存档；每个角色可单独保存自己的自定义颜色。
 
 ![蓝色主题](screenshots/01d_character_sky.png)
 ![紫色主题](screenshots/01e_character_violet.png)
@@ -114,13 +120,13 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 ```text
 res://
 ├─ project.godot / icon.svg / README.md / export_presets.cfg
-├─ data/levels/level_001.txt … level_200.txt
-├─ scenes/                  # MainMenu / LevelSelect / CharacterSelect / Player / LevelRoot / 机关 / UI / 触屏层
+├─ data/levels/level_001.txt … level_060.txt
+├─ scenes/                  # MainMenu / LevelSelect / CharacterSelect / WhisperJournal / Player / LevelRoot / 机关 / UI
 ├─ scripts/
-│  ├─ autoload/             # GameManager（进度+角色存档）/ AudioManager / I18n / SceneTransition
-│  ├─ data/                 # CharacterCatalog / ThemePalette
+│  ├─ autoload/             # GameManager / AudioManager / I18n / SceneTransition
+│  ├─ data/                 # CharacterCatalog / ThemePalette / DailyChallenge
 │  ├─ player/ level/ objects/ ui/
-├─ tools/v2/                # 200 关生成器：canvas / segments / vertical / place / reach / levels / export + originals/
+├─ tools/v3/                # 60 关手工设计套件：canvas / common / ch1..ch6 / reach / place / export
 ├─ tests/                   # TestRunner / Playtest / FlowTest / Capture / level_solver.py
 ├─ screenshots/             # 界面与代表关卡截图（含 .gdignore）
 └─ build/                   # OrangeRoll.exe / OrangeRoll.apk / Web/
@@ -136,17 +142,15 @@ GODOT="D:/Godot/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.
 python "D:/Godot/p/tests/level_solver.py"
 ```
 
-- `level_solver.py` / `tools/v2/reach.py`：离线物理求解器，200/200 通过结构校验、终点与 3 枚收集品可达、全部开关可达。
-- `TestRunner`：200 关解析与实例化、输入映射、跳跃手感、角色与主题色、四语言、新机关实例化与 200 关唯一性校验。
-- `FlowTest`：主菜单 → 角色选择 → 选关 → 关卡 → 暂停/重开 → 结算 → 下一关 → 存档读写。
-- `Playtest`：真实物理输入验证弹簧、危险块、齿轮锯、传送门、开关闸门、冰面、移动平台载人、单向平台、碎裂桥与检查点。
+- `level_solver.py` / `tools/v3/reach.py`：离线物理求解器，60/60 通过结构校验、终点与 3 枚收集品可达。
+- `TestRunner`（391 项）：60 关解析与实例化、输入映射、跳跃手感、角色与主题色、四语言、寄语/星级/连胜/每日挑战、新机关实例化与关卡唯一性。
+- `FlowTest`（51 项）：主菜单 → 寄语册 → 角色选择 → 选关 → 关卡 → 暂停/重开 → 结算寄语与星级 → 下一关 → 存档读写。
+- `Playtest`（35 项）：真实物理输入验证弹簧、危险块、齿轮锯、传送门、开关闸门、冰面、移动平台载人、单向平台、碎裂桥与角色颜色。
 
-重新生成 200 关与目录：`python tools/v2/export.py`。  
+重新生成 60 关与目录：`python tools/v3/export.py`。  
 截图重生成：`"$GODOT" --fixed-fps 60 --resolution 1280x720 --path "D:/Godot/p" res://tests/Capture.tscn`。
 
 ## 导出
-
-三个平台均使用 **Godot 4.7.2 官方导出模板** 导出到 `build/`（预设 `include_filter` 含 `data/levels/*.txt`，`exclude_filter` 排除 `tools/`、`tests/` 等开发文件）：
 
 ```bash
 "$GODOT" --headless --path "D:/Godot/p" --export-release "Windows Desktop" "D:/Godot/p/build/OrangeRoll.exe"
@@ -155,7 +159,7 @@ python "D:/Godot/p/tests/level_solver.py"
 ```
 
 - Windows：`build/OrangeRoll.exe`，单文件，双击即可运行。
-- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v1.3.0（versionCode 3），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
+- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.0.0（versionCode 4），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
 - Web：`build/Web/`（`index.html` + `.wasm` + `.pck` 等）。
 
 ## 已知边界

@@ -69,7 +69,7 @@ func _on_body_entered(body) -> void:
 	_burst(global_position + Vector2(0, -26), _color, 10, 110.0, 0.40, 5.0)
 	_burst(dest + Vector2(0, -26), _color, 12, 130.0, 0.45, 5.0)
 	if AudioManager != null:
-		AudioManager.play_sfx("checkpoint", -12.0, 1.35)
+		AudioManager.play_sfx("portal", -11.0)
 
 
 func _burst(pos: Vector2, color: Color, count: int, speed: float, lifetime: float, size_px: float) -> void:

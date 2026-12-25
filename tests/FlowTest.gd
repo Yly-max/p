@@ -1,5 +1,5 @@
 extends Node
-## 完整流程验证：主菜单 → 角色选择 → 选关（10 章 200 关）→ 关卡 → 暂停/重开 → 结算 → 下一关 → 存档读写。
+## 完整流程验证：主菜单 → 角色选择 → 选关（6 章 60 关）→ 关卡 → 暂停/重开 → 结算 → 下一关 → 存档读写。
 
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const LevelBuilder = preload("res://scripts/level/LevelBuilder.gd")
@@ -106,6 +106,16 @@ func _run_all() -> void:
 	if menu == null:
 		return
 	_check(menu._start_button != null and menu._char_button != null and menu._help_button != null, "主菜单应有开始/角色/说明按钮")
+	_check(menu._continue_button != null and menu._daily_button != null and menu._journal_button != null, "主菜单应有继续/每日/寄语册按钮")
+	menu._on_journal_pressed()
+	var journal = await _wait_scene("WhisperJournal", menu)
+	_check(journal != null, "寄语册按钮应进入寄语册界面")
+	if journal != null:
+		journal._on_back()
+		menu = await _wait_scene("MainMenu", journal)
+		_check(menu != null, "寄语册返回应回到主菜单")
+		if menu == null:
+			return
 	menu._show_help()
 	await _wait_frames(2)
 	_check(menu._help_overlay.visible, "操作说明弹窗应打开")
@@ -135,12 +145,12 @@ func _run_all() -> void:
 	_check(select != null, "开始游戏应进入选关界面")
 	if select == null:
 		return
-	_check(select._tab_buttons.size() == 10, "选关界面应有 10 个章节标签，当前 %d" % select._tab_buttons.size())
-	_check(select._cards.size() == 20, "当前章节应有 20 张卡片，当前 %d" % select._cards.size())
+	_check(select._tab_buttons.size() == 6, "选关界面应有 6 个章节标签，当前 %d" % select._tab_buttons.size())
+	_check(select._cards.size() == 10, "当前章节应有 10 张卡片，当前 %d" % select._cards.size())
 	_check(not select._cards[0].disabled, "第 1 关应可进入")
 	_check(select._cards[1].disabled, "第 2 关初始应锁定")
-	select._set_chapter(9, false)
-	_check(select._cards.size() == 20 and select._cards[0].disabled, "第十章初始应全部锁定")
+	select._set_chapter(5, false)
+	_check(select._cards.size() == 10 and select._cards[0].disabled, "第六章初始应全部锁定")
 	select._set_chapter(0, false)
 
 	print("== 2. 选关 → 关卡 ==")
@@ -183,6 +193,8 @@ func _run_all() -> void:
 	_check(GameManager.unlocked == 2, "通关 1-1 应解锁 1-2，当前 unlocked=%d" % GameManager.unlocked)
 	_check(GameManager.get_best_time(0) >= 0.0, "应记录 1-1 最佳时间")
 	_check(level.result_panel._next_button.visible, "非最终关应显示下一关按钮")
+	_check(level.result_panel._whisper_label.text == I18n.level_whisper(0), "结算应显示本关寄语")
+	_check(GameManager.get_stars(0) >= 1, "通关应至少获得一星")
 	level.result_panel._on_next()
 	var level2 = await _wait_scene("LevelRoot", level)
 	_check(level2 != null and GameManager.current_level_index == 1, "下一关应进入 1-2")
@@ -209,7 +221,7 @@ func _run_all() -> void:
 		_check(not select2._cards[1].disabled, "通关后 1-2 应可进入")
 		_check(select2._cards[2].disabled, "未通关 1-3 仍应锁定")
 		select2._set_chapter(1, false)
-		_check(select2._cards[0].disabled, "尚未通关 1-20 时第二章应锁定")
+		_check(select2._cards[0].disabled, "尚未通关 1-10 时第二章应锁定")
 		select2._set_chapter(0, false)
 
 	print("== 7. 存档读写（进度 / 设置 / 角色） ==")

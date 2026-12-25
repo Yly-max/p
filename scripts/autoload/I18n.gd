@@ -18,7 +18,7 @@ var _strings: Dictionary = {
 	"zh_CN": {
 		"app_label": "矩形几何平台跳跃", "app_tagline": "翻滚、跳跃，抵达青色终点。",
 		"menu_start": "开始游戏", "menu_help": "操作说明", "menu_quit": "退出游戏",
-		"menu_footer": "v1.3  ·  Godot 4.7.2  ·  电脑 / Android",
+		"menu_footer": "v2.0  ·  Godot 4.7.2  ·  电脑 / Android",
 		"menu_progress": "已解锁 %d / %d 关  ·  已收集 %d / %d 枚",
 		"menu_language": "语言",
 		"help_title": "操作说明", "help_operation": "操作", "help_keyboard": "键盘", "help_touch": "触屏",
@@ -67,7 +67,7 @@ var _strings: Dictionary = {
 	"en": {
 		"app_label": "Rectangle platformer", "app_tagline": "Roll, jump, and reach the cyan goal.",
 		"menu_start": "Start Game", "menu_help": "Controls", "menu_quit": "Quit",
-		"menu_footer": "v1.3  ·  Godot 4.7.2  ·  PC / Android",
+		"menu_footer": "v2.0  ·  Godot 4.7.2  ·  PC / Android",
 		"menu_progress": "Unlocked %d / %d  ·  Collected %d / %d",
 		"menu_language": "Language",
 		"help_title": "Controls", "help_operation": "Action", "help_keyboard": "Keyboard", "help_touch": "Touch",
@@ -116,7 +116,7 @@ var _strings: Dictionary = {
 	"ja": {
 		"app_label": "矩形アクション", "app_tagline": "転がって跳んで、青いゴールへ。",
 		"menu_start": "ゲーム開始", "menu_help": "操作説明", "menu_quit": "終了",
-		"menu_footer": "v1.3  ·  Godot 4.7.2  ·  PC / Android",
+		"menu_footer": "v2.0  ·  Godot 4.7.2  ·  PC / Android",
 		"menu_progress": "解放 %d / %d  ·  收集 %d / %d",
 		"menu_language": "言語",
 		"help_title": "操作説明", "help_operation": "操作", "help_keyboard": "キーボード", "help_touch": "タッチ",
@@ -165,7 +165,7 @@ var _strings: Dictionary = {
 	"ko": {
 		"app_label": "사각형 플랫폼", "app_tagline": "굴리고 점프해서 청록색 결승점으로!",
 		"menu_start": "게임 시작", "menu_help": "조작 설명", "menu_quit": "종료",
-		"menu_footer": "v1.3  ·  Godot 4.7.2  ·  PC / Android",
+		"menu_footer": "v2.0  ·  Godot 4.7.2  ·  PC / Android",
 		"menu_progress": "잠금 해제 %d / %d  ·  수집 %d / %d",
 		"menu_language": "언어",
 		"help_title": "조작 설명", "help_operation": "동작", "help_keyboard": "키보드", "help_touch": "터치",
@@ -292,11 +292,77 @@ const EXTRA := {
 const ROMAN := ["", "I", "II", "III", "IV", "V"]
 
 
+const V2_TEXT := {
+	"zh_CN": {
+		"menu_continue": "继续游戏", "menu_daily": "每日一关", "menu_journal": "寄语册",
+		"menu_progress": "已通关 %d / %d  ·  星级 ★ %d / %d  ·  最高连胜 %d",
+		"daily_tag": "每日一关", "daily_today": "今日挑战", "daily_best": "今日最佳 %s",
+		"daily_first": "今天还没有记录，来跑第一趟", "daily_days": "连续打卡 %d 天",
+		"journal_title": "寄语册", "journal_eyebrow": "六十步的回声",
+		"journal_sub": "每通一关，收下一句话；集齐六章，读完整个故事。",
+		"journal_locked": "？？？", "journal_note_locked": "通关本章全部 10 关后解锁章节尾语",
+		"journal_back": "返回主菜单", "journal_progress": "已收集 %d / %d 句寄语",
+		"result_whisper": "本关寄语", "result_chapter_note": "章节尾语",
+		"result_stars": "评价", "result_streak": "无伤连胜 ×%d",
+		"result_par": "三星目标：%s 内 · 全收集 · 无死亡",
+		"select_stars": "星", "chapter_complete": "本章已通关",
+		"hud_streak": "连胜", "daily_result": "每日一关完成",
+	},
+	"en": {
+		"menu_continue": "Continue", "menu_daily": "Daily Trial", "menu_journal": "Whisper Journal",
+		"menu_progress": "Cleared %d / %d  ·  Stars ★ %d / %d  ·  Best streak %d",
+		"daily_tag": "Daily Trial", "daily_today": "Today's Challenge", "daily_best": "Today's best %s",
+		"daily_first": "No record yet today — make the first run", "daily_days": "%d-day streak",
+		"journal_title": "Whisper Journal", "journal_eyebrow": "Echoes of sixty steps",
+		"journal_sub": "Clear a level, keep a line. Finish all six chapters to read the whole story.",
+		"journal_locked": "???", "journal_note_locked": "Clear all 10 levels in this chapter to unlock its closing note",
+		"journal_back": "Main Menu", "journal_progress": "%d / %d whispers collected",
+		"result_whisper": "Whisper", "result_chapter_note": "Chapter Closing",
+		"result_stars": "Rating", "result_streak": "No-death streak ×%d",
+		"result_par": "3 stars: under %s · all orbs · no deaths",
+		"select_stars": "Stars", "chapter_complete": "Chapter cleared",
+		"hud_streak": "Streak", "daily_result": "Daily Trial Cleared",
+	},
+	"ja": {
+		"menu_continue": "つづきから", "menu_daily": "デイリー挑戦", "menu_journal": "言葉の手帳",
+		"menu_progress": "クリア %d / %d  ·  星 ★ %d / %d  ·  最高連勝 %d",
+		"daily_tag": "デイリー", "daily_today": "今日の挑戦", "daily_best": "今日の最速 %s",
+		"daily_first": "今日はまだ記録がない。最初の走りを", "daily_days": "連続 %d 日",
+		"journal_title": "言葉の手帳", "journal_eyebrow": "六十歩のこだま",
+		"journal_sub": "一関クリアするたびに一言。六章を揃えると物語が完結する。",
+		"journal_locked": "？？？", "journal_note_locked": "この章の10関をすべてクリアすると末尾の言葉が開く",
+		"journal_back": "メインメニュー", "journal_progress": "%d / %d 句を回収",
+		"result_whisper": "この関の言葉", "result_chapter_note": "章の結び",
+		"result_stars": "評価", "result_streak": "ノーミス連勝 ×%d",
+		"result_par": "三星の条件：%s 以内・全収集・ノーミス",
+		"select_stars": "星", "chapter_complete": "章クリア",
+		"hud_streak": "連勝", "daily_result": "デイリー達成",
+	},
+	"ko": {
+		"menu_continue": "이어서 하기", "menu_daily": "오늘의 도전", "menu_journal": "메모장",
+		"menu_progress": "클리어 %d / %d  ·  별 ★ %d / %d  ·  최고 연승 %d",
+		"daily_tag": "오늘의 도전", "daily_today": "오늘의 과제", "daily_best": "오늘 최고 %s",
+		"daily_first": "오늘 아직 기록이 없다. 첫 주행을 시작해라", "daily_days": "%d일 연속",
+		"journal_title": "메모장", "journal_eyebrow": "예순 걸음의 메아리",
+		"journal_sub": "한 관을 깰 때마다 한 문장을 모은다. 여섯 장을 모으면 이야기가 완성된다.",
+		"journal_locked": "???", "journal_note_locked": "이 장의 10관을 모두 클리어하면 끝맺음 문장이 열린다",
+		"journal_back": "메인 메뉴", "journal_progress": "%d / %d 문장 수집",
+		"result_whisper": "이 관의 한마디", "result_chapter_note": "장의 끝맺음",
+		"result_stars": "평가", "result_streak": "무사망 연승 ×%d",
+		"result_par": "별 3개: %s 이내 · 전부 수집 · 노 데스",
+		"select_stars": "별", "chapter_complete": "장 클리어",
+		"hud_streak": "연승", "daily_result": "오늘의 도전 완료",
+	},
+}
+
 func _ready() -> void:
 	locale = GameManager.language
 
 
 func t(key: String) -> String:
+	var v2table: Dictionary = V2_TEXT.get(locale, V2_TEXT["zh_CN"])
+	if v2table.has(key):
+		return str(v2table[key])
 	var extra: Dictionary = EXTRA.get(locale, EXTRA["zh_CN"])
 	if extra.has(key):
 		return str(extra[key])
@@ -368,3 +434,23 @@ func level_tagline(index: int) -> String:
 	if locale == "zh_CN":
 		return str(Catalog.LEVELS[index]["tagline"])
 	return str(level_entry(index)[1])
+
+
+func level_whisper(index: int) -> String:
+	if index < 0 or index >= Catalog.LEVELS.size():
+		return ""
+	if locale == "zh_CN":
+		return str(Catalog.LEVELS[index]["whisper"])
+	var entry: Array = level_entry(index)
+	return str(entry[2]) if entry.size() > 2 else ""
+
+
+func chapter_note(index: int) -> String:
+	if index < 0 or index >= Catalog.CHAPTERS.size():
+		return ""
+	if locale == "zh_CN":
+		return str(Catalog.CHAPTERS[index]["note"])
+	var notes: Array = _level_table().get("notes", [])
+	if index < notes.size():
+		return str(notes[index])
+	return ""

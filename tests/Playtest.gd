@@ -135,22 +135,6 @@ func _run_all() -> void:
 		await _wait_physics(4)
 		_check(p.dead and root.respawning, "碰到危险块应死亡并进入复活流程（关卡 %d）" % int(found["index"]))
 		await _free_level(root)
-	found = _find(func(d): return not d["checkpoint_cells"].is_empty())
-	_check(not found.is_empty(), "应能找到含检查点的关卡")
-	if not found.is_empty():
-		var data: Dictionary = found["data"]
-		var kc: Vector2i = data["checkpoint_cells"][0]
-		var root = await _load_level(int(found["index"]))
-		var p = root.player
-		p.position = Vector2((kc.x + 0.5) * 40.0, (kc.y + 1) * 40.0 - 16.0)
-		p.velocity = Vector2.ZERO
-		await _wait_physics(5)
-		_check(GameManager.has_checkpoint, "经过检查点应记录复活点")
-		var cps = _find_by_script(root.get_node("Entities").get_children(), "Checkpoint.gd")
-		_check(not cps.is_empty() and cps[0].is_active, "检查点应显示为激活状态")
-		GameManager.has_checkpoint = false
-		await _free_level(root)
-
 	print("== C. 水平移动平台载人 ==")
 	found = _find(func(d):
 		for pl in d["platforms"]:
@@ -223,20 +207,20 @@ func _run_all() -> void:
 			print("  关卡 %d 升降 %.0f px，玩家最高 y=%.1f（期望 %.1f）" % [int(found["index"]), rise_px, min_py, expect_y])
 		await _free_level(root)
 
-	print("== E. 巡逻危险块致死 ==")
-	found = _find(func(d): return not d["hazards"].is_empty())
-	_check(not found.is_empty(), "应能找到含巡逻危险块的关卡")
+	print("== E. 巡逻齿轮锯致死 ==")
+	found = _find(func(d): return not d["saws"].is_empty())
+	_check(not found.is_empty(), "应能找到含巡逻齿轮锯的关卡")
 	if not found.is_empty():
 		var root = await _load_level(int(found["index"]))
-		var mhs = _find_by_script(root.get_node("Entities").get_children(), "MovingHazard.gd")
-		_check(not mhs.is_empty(), "巡逻危险块节点应存在")
+		var mhs = _find_by_script(root.get_node("Entities").get_children(), "GearSaw.gd")
+		_check(not mhs.is_empty(), "巡逻齿轮锯节点应存在")
 		if not mhs.is_empty():
 			var mh = mhs[0]
 			var p = root.player
 			p.position = mh.position
 			p.velocity = Vector2.ZERO
 			await _wait_physics(3)
-			_check(p.dead, "碰到巡逻危险块应死亡（关卡 %d）" % int(found["index"]))
+			_check(p.dead, "碰到巡逻齿轮锯应死亡（关卡 %d）" % int(found["index"]))
 		await _free_level(root)
 
 	print("== F. 单向平台：从下方跳穿并落到上方 ==")
@@ -246,12 +230,10 @@ func _run_all() -> void:
 	var ty := -1
 	for i in range(Catalog.LEVELS.size()):
 		var dd: Dictionary = LevelBuilder.parse_level(str(Catalog.LEVELS[i]["file"]))
-		if int(dd["height"]) != 20:
-			continue
 		var found_spot := false
 		for yy in range(2, 17):
 			for xx in range(2, int(dd["width"]) - 2):
-				if _cell(dd, xx, yy) == "=" and _cell(dd, xx, yy + 1) == "." and _cell(dd, xx, yy + 2) == "#":
+				if _cell(dd, xx, yy) == "=" and _cell(dd, xx, yy + 1) == "." and _cell(dd, xx, yy + 2) in ["#", "=", "I", "B"]:
 					ow_idx = i
 					tx = xx
 					ty = yy

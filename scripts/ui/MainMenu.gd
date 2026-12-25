@@ -5,8 +5,13 @@ extends Control
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
+const Daily = preload("res://scripts/data/DailyChallenge.gd")
 
 var _start_button: Button
+var _continue_button: Button
+var _daily_button: Button
+var _journal_button: Button
+var _daily_hint: Label
 var _char_button: Button
 var _help_button: Button
 var _quit_button: Button
@@ -27,7 +32,7 @@ func _ready() -> void:
 	_build_help_overlay()
 	_build_rebind_panel()
 	_refresh_progress()
-	_start_button.call_deferred("grab_focus")
+	_continue_button.call_deferred("grab_focus")
 
 
 func _build_backdrop() -> void:
@@ -49,7 +54,7 @@ func _build_content() -> void:
 	panel.anchor_right = 0.0
 	panel.anchor_bottom = 0.0
 	panel.offset_left = 84.0
-	panel.offset_top = 62.0
+	panel.offset_top = 26.0
 	panel.offset_right = 700.0
 	panel.offset_bottom = 668.0
 
@@ -62,44 +67,61 @@ func _build_content() -> void:
 	eyebrow.add_child(mark)
 	eyebrow.add_child(UiKit.make_label(I18n.t("app_label"), 18, UiKit.C_ORANGE_DARK, true))
 	panel.add_child(eyebrow)
-	panel.add_child(UiKit.make_spacer(Vector2(0, 10)))
+	panel.add_child(UiKit.make_spacer(Vector2(0, 6)))
 
 	# 标题
-	panel.add_child(UiKit.make_label("橙方跃动", 84, UiKit.C_SLATE, true))
-	panel.add_child(UiKit.make_label("O R A N G E   R O L L", 18, UiKit.C_ORANGE_DARK, true))
-	panel.add_child(UiKit.make_spacer(Vector2(0, 8)))
-	panel.add_child(UiKit.make_label(I18n.t("app_tagline"), 21, UiKit.C_MUTED))
-	panel.add_child(UiKit.make_spacer(Vector2(0, 26)))
+	panel.add_child(UiKit.make_label("橙方跃动", 62, UiKit.C_SLATE, true))
+	panel.add_child(UiKit.make_label("O R A N G E   R O L L", 16, UiKit.C_ORANGE_DARK, true))
+	panel.add_child(UiKit.make_spacer(Vector2(0, 6)))
+	panel.add_child(UiKit.make_label(I18n.t("app_tagline"), 19, UiKit.C_MUTED))
+	panel.add_child(UiKit.make_spacer(Vector2(0, 16)))
 
 	# 按钮组
 	var buttons := VBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 11)
+	buttons.add_theme_constant_override("separation", 5)
 	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(buttons)
 
-	_start_button = UiKit.make_button(I18n.t("menu_start"), true, 360.0, 58.0, 24)
+	_continue_button = UiKit.make_button(I18n.t("menu_continue"), true, 360.0, 48.0, 20)
+	_continue_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_continue_button.pressed.connect(_on_continue_pressed)
+	buttons.add_child(_continue_button)
+
+	_start_button = UiKit.make_button(I18n.t("menu_start"), false, 360.0, 42.0, 18)
 	_start_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_start_button.pressed.connect(_on_start_pressed)
 	buttons.add_child(_start_button)
 
-	_char_button = UiKit.make_button(I18n.t("menu_char"), false, 360.0, 56.0, 22)
+	_daily_button = UiKit.make_button(I18n.t("menu_daily"), false, 360.0, 42.0, 18)
+	_daily_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_daily_button.pressed.connect(_on_daily_pressed)
+	buttons.add_child(_daily_button)
+
+	_journal_button = UiKit.make_button(I18n.t("menu_journal"), false, 360.0, 42.0, 18)
+	_journal_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_journal_button.pressed.connect(_on_journal_pressed)
+	buttons.add_child(_journal_button)
+
+	_char_button = UiKit.make_button(I18n.t("menu_char"), false, 360.0, 42.0, 18)
 	_char_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_char_button.pressed.connect(_on_char_pressed)
 	buttons.add_child(_char_button)
 
-	_help_button = UiKit.make_button(I18n.t("menu_help"), false, 360.0, 56.0, 22)
+	_help_button = UiKit.make_button(I18n.t("menu_help"), false, 360.0, 42.0, 18)
 	_help_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_help_button.pressed.connect(_on_help_pressed)
 	buttons.add_child(_help_button)
 
-	_quit_button = UiKit.make_button(I18n.t("menu_quit"), false, 360.0, 56.0, 22)
+	_quit_button = UiKit.make_button(I18n.t("menu_quit"), false, 360.0, 42.0, 18)
 	_quit_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_quit_button.pressed.connect(_on_quit_pressed)
 	buttons.add_child(_quit_button)
 
-	panel.add_child(UiKit.make_spacer(Vector2(0, 18)))
-	_progress_label = UiKit.make_label("", 17, UiKit.C_MUTED)
+	panel.add_child(UiKit.make_spacer(Vector2(0, 6)))
+	_progress_label = UiKit.make_label("", 15, UiKit.C_MUTED)
 	panel.add_child(_progress_label)
+	_daily_hint = UiKit.make_label("", 14, UiKit.C_ORANGE_DARK, true)
+	panel.add_child(_daily_hint)
 
 	# 左下角版本信息
 	var footer := UiKit.make_label(I18n.t("menu_footer"), 15, Color("#C9D5E3"))
@@ -311,10 +333,20 @@ func _hide_rebind() -> void:
 
 
 func _refresh_progress() -> void:
-	var unlocked := clampi(GameManager.unlocked, 1, Catalog.LEVELS.size())
-	var total_col := GameManager.get_total_collected()
-	var max_col := Catalog.LEVELS.size() * 3
-	_progress_label.text = I18n.t("menu_progress") % [unlocked, Catalog.LEVELS.size(), total_col, max_col]
+	var cleared := 0
+	for i in range(Catalog.LEVELS.size()):
+		if GameManager.get_best_time(i) >= 0.0:
+			cleared += 1
+	_progress_label.text = I18n.t("menu_progress") % [cleared, Catalog.LEVELS.size(), GameManager.get_total_stars(), Catalog.LEVELS.size() * 3, GameManager.best_streak]
+	var next_idx := GameManager.next_unplayed_index()
+	var info: Dictionary = Catalog.LEVELS[next_idx]
+	_continue_button.text = "%s  ·  %s  %s" % [I18n.t("menu_continue"), str(info["id"]), I18n.level_name(next_idx)]
+	var key := Daily.today_key()
+	var rec: Dictionary = GameManager.daily_record
+	if str(rec.get("date", "")) == key:
+		_daily_hint.text = "%s  ·  %s" % [I18n.t("daily_today"), I18n.t("daily_best") % GameManager.format_time(float(rec.get("time", 0.0)))]
+	else:
+		_daily_hint.text = I18n.t("daily_first")
 
 
 func _refresh_help_state() -> void:
@@ -362,13 +394,31 @@ func _show_help() -> void:
 
 func _hide_help() -> void:
 	_help_overlay.visible = false
-	_start_button.call_deferred("grab_focus")
+	_continue_button.call_deferred("grab_focus")
 
 
 func _on_start_pressed() -> void:
 	if AudioManager != null:
 		AudioManager.play_sfx("click")
 	GameManager.goto_level_select()
+
+
+func _on_continue_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx("click")
+	GameManager.start_level(GameManager.next_unplayed_index())
+
+
+func _on_daily_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx("daily")
+	GameManager.start_daily()
+
+
+func _on_journal_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx("click")
+	GameManager.goto_journal()
 
 
 func _on_char_pressed() -> void:
