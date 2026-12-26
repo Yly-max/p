@@ -13,6 +13,7 @@ const LucianProgressBar = preload("res://scripts/ui/LucianProgressBar.gd")
 var _start_button: Button
 var _continue_button: Button
 var _daily_button: Button
+var _checkin_button: Button
 var _journal_button: Button
 var _daily_hint: Label
 var _star_bar
@@ -58,7 +59,7 @@ func _build_content() -> void:
 	panel.anchor_right = 0.0
 	panel.anchor_bottom = 0.0
 	panel.offset_left = 84.0
-	panel.offset_top = 18.0
+	panel.offset_top = 12.0
 	panel.offset_right = 700.0
 	panel.offset_bottom = 668.0
 
@@ -71,52 +72,63 @@ func _build_content() -> void:
 	eyebrow.add_child(mark)
 	eyebrow.add_child(UiKit.make_label(I18n.t("app_label"), 18, UiKit.C_ORANGE_DARK, true))
 	panel.add_child(eyebrow)
-	panel.add_child(UiKit.make_spacer(Vector2(0, 6)))
+	panel.add_child(UiKit.make_spacer(Vector2(0, 4)))
 
 	# 标题
-	panel.add_child(UiKit.make_label("橙方跃动", 62, UiKit.C_SLATE, true))
-	panel.add_child(UiKit.make_label("O R A N G E   R O L L", 16, UiKit.C_ORANGE_DARK, true))
-	panel.add_child(UiKit.make_spacer(Vector2(0, 6)))
-	panel.add_child(UiKit.make_label(I18n.t("app_tagline"), 19, UiKit.C_MUTED))
-	panel.add_child(UiKit.make_spacer(Vector2(0, 16)))
+	panel.add_child(UiKit.make_label("橙方跃动", 56, UiKit.C_SLATE, true))
+	panel.add_child(UiKit.make_label("O R A N G E   R O L L", 15, UiKit.C_ORANGE_DARK, true))
+	panel.add_child(UiKit.make_spacer(Vector2(0, 4)))
+	panel.add_child(UiKit.make_label(I18n.t("app_tagline"), 18, UiKit.C_MUTED))
+	panel.add_child(UiKit.make_spacer(Vector2(0, 10)))
 
 	# 按钮组
 	var buttons := VBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 4)
+	buttons.add_theme_constant_override("separation", 3)
 	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(buttons)
 
-	_continue_button = UiKit.make_button(I18n.t("menu_continue"), true, 360.0, 48.0, 20)
+	_continue_button = UiKit.make_button(I18n.t("menu_continue"), true, 360.0, 42.0, 20)
 	_continue_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_continue_button.pressed.connect(_on_continue_pressed)
 	buttons.add_child(_continue_button)
 
-	_start_button = UiKit.make_button(I18n.t("menu_start"), false, 360.0, 42.0, 18)
+	_start_button = UiKit.make_button(I18n.t("menu_start"), false, 360.0, 36.0, 17)
 	_start_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_start_button.pressed.connect(_on_start_pressed)
 	buttons.add_child(_start_button)
 
-	_daily_button = UiKit.make_button(I18n.t("menu_daily"), false, 360.0, 42.0, 18)
+	_daily_button = UiKit.make_button(I18n.t("menu_daily"), false, 360.0, 36.0, 17)
 	_daily_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_daily_button.pressed.connect(_on_daily_pressed)
 	buttons.add_child(_daily_button)
 
-	_journal_button = UiKit.make_button(I18n.t("menu_journal"), false, 360.0, 42.0, 18)
+	_checkin_button = UiKit.make_button(I18n.t("menu_checkin"), false, 360.0, 36.0, 17)
+	_checkin_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_checkin_button.tooltip_text = I18n.t("ci_sub")
+	_checkin_button.pressed.connect(_on_checkin_pressed)
+	buttons.add_child(_checkin_button)
+	if GameManager.can_checkin_today():
+		# 今日未签到时的提醒小方块
+		var dot := UiKit.make_rect(Color("#FFD43B"), Vector2(10, 10))
+		_checkin_button.add_child(dot)
+		dot.position = Vector2(330, 14)
+
+	_journal_button = UiKit.make_button(I18n.t("menu_journal"), false, 360.0, 36.0, 17)
 	_journal_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_journal_button.pressed.connect(_on_journal_pressed)
 	buttons.add_child(_journal_button)
 
-	_char_button = UiKit.make_button(I18n.t("menu_char"), false, 360.0, 42.0, 18)
+	_char_button = UiKit.make_button(I18n.t("menu_char"), false, 360.0, 36.0, 17)
 	_char_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_char_button.pressed.connect(_on_char_pressed)
 	buttons.add_child(_char_button)
 
-	_help_button = UiKit.make_button(I18n.t("menu_help"), false, 360.0, 42.0, 18)
+	_help_button = UiKit.make_button(I18n.t("menu_help"), false, 360.0, 36.0, 17)
 	_help_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_help_button.pressed.connect(_on_help_pressed)
 	buttons.add_child(_help_button)
 
-	_quit_button = UiKit.make_button(I18n.t("menu_quit"), false, 360.0, 42.0, 18)
+	_quit_button = UiKit.make_button(I18n.t("menu_quit"), false, 360.0, 36.0, 17)
 	_quit_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_quit_button.pressed.connect(_on_quit_pressed)
 	buttons.add_child(_quit_button)
@@ -423,6 +435,12 @@ func _on_daily_pressed() -> void:
 	if AudioManager != null:
 		AudioManager.play_sfx("daily")
 	GameManager.start_daily()
+
+
+func _on_checkin_pressed() -> void:
+	if AudioManager != null:
+		AudioManager.play_sfx("click")
+	GameManager.goto_checkin()
 
 
 func _on_journal_pressed() -> void:

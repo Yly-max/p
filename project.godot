@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="橙方跃动"
-config/description="操控会翻滚的方块主角，在 10 大章节 200 个矩形几何关卡中跑跳、收集并抵达终点；可更换角色并自定义主题色。"
+config/description="操控会翻滚的方块主角，在 6 大章节 60 个手工设计的矩形几何关卡中跑跳、收集并抵达终点；支持每日签到解锁限定配色与徽章、角色自定义主题色。"
 run/main_scene="res://scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"

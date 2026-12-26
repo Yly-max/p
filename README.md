@@ -1,11 +1,11 @@
 # 橙方跃动 · Orange Roll
 
-操控会翻滚跳跃的方块主角，在 **6 个章节、60 个逐关手工设计的矩形几何关卡** 中跑跳、收集并抵达青色终点。每一关都很短，都有明确的「一关一题」和一句通关寄语；配合星级、无伤连胜、寄语册与每日一关，让每一步都有继续走下去的理由。
+操控会翻滚跳跃的方块主角，在 **6 个章节、60 个逐关手工设计的矩形几何关卡** 中跑跳、收集并抵达青色终点。每一关都很短，都有明确的「一关一题」和一句通关寄语；配合星级、无伤连胜、寄语册、每日一关与每日签到奖励，让每一步都有继续走下去的理由。
 
 - 引擎：Godot 4.7.2 stable（GDScript，GL Compatibility）
 - 平台：Windows 与 Android 双端适配；Web 版可直接静态托管
 - 分辨率：1280×720，40px 网格；Android 传感器横屏
-- 内容：**60 个独立关卡、180 枚收集品、60 句通关寄语、6 段章节尾语、15 类机关**；**8 位预设角色 + 自由配色**
+- 内容：**60 个独立关卡、180 枚收集品、60 句通关寄语、6 段章节尾语、15 类机关**；**8 位预设角色 + 4 款签到限定配色 + 自由配色**
 - 语言：简体中文 / English / 日本語 / 한국어（含寄语与章节尾语）
 - 美术：零外部图片，主角、机关、地形、背景、界面全部由矩形绘制/拼成
 
@@ -16,10 +16,10 @@
 
 仓库：<https://github.com/Yly-max/p>　·　发行版：<https://github.com/Yly-max/p/releases>
 
-| 平台 | 直接下载（v2.0.0） |
+| 平台 | 直接下载（v2.1.0） |
 | --- | --- |
-| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.0.0/OrangeRoll.exe) |
-| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.0.0/OrangeRoll.apk) |
+| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.1.0/OrangeRoll.exe) |
+| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.1.0/OrangeRoll.apk) |
 | 源码（Git） | `git clone https://github.com/Yly-max/p.git` |
 
 构建产物不纳入 Git 仓库，统一以 GitHub Release 附件形式发行；`build/Web/` 可从源码按下方导出命令重新生成。
@@ -50,7 +50,8 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 6. **每日一关**：按系统日期确定性抽取一关并可能水平镜像（物理完全对称，保证可解），每天一份固定挑战，记录今日最佳与连续打卡天数。
 7. **继续游戏**：主菜单首按钮直接显示下一关编号与名称，一键回到上次进度。
 8. **Godot 原生能力**：Tween 动效、程序化合成音效与 BGM（`AudioManager` 随章节切换舒缓/主旋律）、相机震屏、矩形粒子、ConfigFile 存档、Time 日期系统、InputMap 键盘/手柄/触屏重绑定、动态主题色。
-9. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 的令牌与动效曲线移植了 `#002` 按钮弹性反馈、`#039` 章节滑动指示条与 45ms 交错入场、`#372` 星数/章节进度条、`#386` 星级解锁弹出、`#435` 弹簧 Toast；保留矩形几何造型与动态主题色，所有移植处均标注 MIT License 来源。
+9. **每日签到（v2.1 新增）**：累计签到天数永不清零；断签不丢累计奖励，可使用里程碑赠送的「补签卡」补最近 3 天漏签。每天签到可得一句「今日赠语」，累计 1 / 3 / 7 / 14 / 21 / 30 天解锁 6 枚限定徽章、补签卡与 4 款限定角色配色（琥珀铜 / 极光碧 / 星云洋红 / 星轨青柠），所有奖励写入 `user://save.cfg`。
+10. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 移植 `#002` 按钮弹性、`#039` 滑动指示与交错入场、`#372` 进度条、`#435` Toast、`#379` 生长火苗连签、`#386` 徽章解锁与翻面赠言、`#093` 庆祝彩带；保留矩形几何造型与动态主题色，源码与说明均标注 MIT License。
 
 ![结算与寄语](screenshots/05_result.png)
 ![寄语册](screenshots/07_journal.png)
@@ -98,9 +99,15 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 主菜单 →「角色选择」：
 
 - **8 位预设角色**：橙方（默认）、晴空、樱桃、薄荷、藤紫、柠檬、樱花、石墨。所有角色共用同一套 5 矩形造型，只改变配色。
+- **4 款签到限定配色**：累计签到 3 / 14 / 21 / 30 天解锁琥珀铜、极光碧、星云洋红、星轨青柠；可在「每日签到」页一键装备，也可在「角色选择」页的限定栏切换。
 - **自由自定义颜色**：16 个推荐色 + 色相/饱和度/明度渐变滑杆实时预览；可恢复默认色。
 - **主题色联动**：主角颜色即主题色，主菜单、选关、角色界面、按钮强调色、关卡天空与剪影、粒子与残影全部同步变化。
 - 选择与自定义颜色写入存档；每个角色可单独保存自己的自定义颜色。
+
+## 每日签到界面
+
+![每日签到](screenshots/08_checkin_ready.png)
+![签到奖励与翻转徽章](screenshots/08c_checkin_done.png)
 
 ![蓝色主题](screenshots/01d_character_sky.png)
 ![紫色主题](screenshots/01e_character_violet.png)
@@ -122,10 +129,10 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 res://
 ├─ project.godot / icon.svg / README.md / export_presets.cfg
 ├─ data/levels/level_001.txt … level_060.txt
-├─ scenes/                  # MainMenu / LevelSelect / CharacterSelect / WhisperJournal / Player / LevelRoot / 机关 / UI
+├─ scenes/                  # MainMenu / CheckIn / LevelSelect / CharacterSelect / WhisperJournal / LevelRoot / 机关 / UI
 ├─ scripts/
 │  ├─ autoload/             # GameManager / AudioManager / I18n / SceneTransition
-│  ├─ data/                 # CharacterCatalog / ThemePalette / DailyChallenge
+│  ├─ data/                 # CharacterCatalog / ThemePalette / DailyChallenge / CheckInData
 │  ├─ player/ level/ objects/ ui/
 ├─ tools/v3/                # 60 关手工设计套件：canvas / common / ch1..ch6 / reach / place / export
 ├─ tests/                   # TestRunner / Playtest / FlowTest / Capture / level_solver.py
@@ -144,8 +151,8 @@ python "D:/Godot/p/tests/level_solver.py"
 ```
 
 - `level_solver.py` / `tools/v3/reach.py`：离线物理求解器，60/60 通过结构校验、终点与 3 枚收集品可达。
-- `TestRunner`（391 项）：60 关解析与实例化、输入映射、跳跃手感、角色与主题色、四语言、寄语/星级/连胜/每日挑战、新机关实例化与关卡唯一性。
-- `FlowTest`（51 项）：主菜单 → 寄语册 → 角色选择 → 选关 → 关卡 → 暂停/重开 → 结算寄语与星级 → 下一关 → 存档读写。
+- `TestRunner`（448 项）：60 关解析与实例化、输入映射、跳跃手感、角色与主题色、四语言、寄语/星级/连胜/每日挑战、新机关实例化与关卡唯一性。
+- `FlowTest`（56 项）：主菜单 → 签到页 → 寄语册 → 角色选择 → 选关 → 关卡 → 暂停/重开 → 结算寄语与星级 → 下一关 → 存档读写。
 - `Playtest`（35 项）：真实物理输入验证弹簧、危险块、齿轮锯、传送门、开关闸门、冰面、移动平台载人、单向平台、碎裂桥与角色颜色。
 
 重新生成 60 关与目录：`python tools/v3/export.py`。  
@@ -160,7 +167,7 @@ python "D:/Godot/p/tests/level_solver.py"
 ```
 
 - Windows：`build/OrangeRoll.exe`，单文件，双击即可运行。
-- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.0.0（versionCode 4），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
+- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.1.0（versionCode 5），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
 - Web：`build/Web/`（`index.html` + `.wasm` + `.pck` 等）。
 
 ## 已知边界

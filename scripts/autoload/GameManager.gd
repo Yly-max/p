@@ -5,16 +5,19 @@ const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const Characters = preload("res://scripts/data/CharacterCatalog.gd")
 const UiPalette = preload("res://scripts/ui/UiKit.gd")
 const Daily = preload("res://scripts/data/DailyChallenge.gd")
+const CheckIn = preload("res://scripts/data/CheckInData.gd")
 
 signal progress_changed
 signal settings_changed
 signal theme_changed
+signal checkin_changed
 
 const DEFAULT_SAVE_PATH := "user://save.cfg"
 const MENU_SCENE := "res://scenes/MainMenu.tscn"
 const SELECT_SCENE := "res://scenes/LevelSelect.tscn"
 const CHARACTER_SCENE := "res://scenes/CharacterSelect.tscn"
 const JOURNAL_SCENE := "res://scenes/WhisperJournal.tscn"
+const CHECKIN_SCENE := "res://scenes/CheckIn.tscn"
 const LEVEL_SCENE := "res://scenes/level/LevelRoot.tscn"
 
 const DEFAULT_KEYS := {
@@ -54,6 +57,8 @@ var daily_mode: bool = false
 var daily_path: String = ""
 var daily_index: int = 0
 var daily_record: Dictionary = {}
+var checkin_dates: Dictionary = {}   # "YYYY-MM-DD" -> true
+var makeup_cards: int = 0            # 补签卡数量
 
 var _switching := false
 
@@ -160,8 +165,16 @@ func apply_character_theme() -> void:
 	UiPalette.apply_accent(active_color())
 
 
-func set_character(id: String) -> void:
+func is_character_unlocked(id: String) -> bool:
 	if not Characters.has_id(id):
+		return false
+	if not CheckIn.is_reward_char(id):
+		return true
+	return checkin_total_days() >= CheckIn.reward_char_unlock_days(id)
+
+
+func set_character(id: String) -> void:
+	if not is_character_unlocked(id):
 		return
 	character_id = id
 	apply_character_theme()
@@ -246,6 +259,8 @@ func load_save() -> void:
 	streak = 0
 	best_streak = 0
 	daily_record.clear()
+	checkin_dates.clear()
+	makeup_cards = 0
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) != OK:
 		return
@@ -262,7 +277,9 @@ func load_save() -> void:
 			if code > 0:
 				key_bindings[action] = code
 	character_id = str(cfg.get_value("character", "id", "orange"))
-	if not Characters.has_id(character_id):
+	checkin_dates = CheckIn.normalize_dates(cfg.get_value("checkin", "dates", {}))
+	makeup_cards = maxi(0, int(cfg.get_value("checkin", "makeup_cards", 0)))
+	if not is_character_unlocked(character_id):
 		character_id = "orange"
 	character_colors.clear()
 	var saved_colors = cfg.get_value("character", "colors", {})
@@ -309,6 +326,9 @@ func save_progress() -> void:
 	cfg.set_value("character", "colors", color_map)
 	if not daily_record.is_empty():
 		cfg.set_value("daily", "record", daily_record)
+	var date_list := CheckIn.sorted_keys(checkin_dates)
+	cfg.set_value("checkin", "dates", date_list)
+	cfg.set_value("checkin", "makeup_cards", makeup_cards)
 	for i in range(Catalog.LEVELS.size()):
 		var rec: Dictionary = best.get(i, {})
 		if rec.has("time"):
@@ -549,6 +569,104 @@ func goto_level_select() -> void:
 func goto_journal() -> void:
 	_reset_run()
 	_switch_to(JOURNAL_SCENE)
+
+
+func goto_checkin() -> void:
+	_reset_run()
+	_switch_to(CHECKIN_SCENE)
+
+
+# ---------------------------------------------------------------------------
+# 每日签到与补签
+# ---------------------------------------------------------------------------
+
+func checkin_total_days() -> int:
+	return checkin_dates.size()
+
+
+func checkin_current_streak(today: String = "") -> int:
+	if today == "":
+		today = CheckIn.today_key()
+	return CheckIn.current_streak(checkin_dates, today)
+
+
+func checkin_best_streak() -> int:
+	return CheckIn.best_streak(checkin_dates)
+
+
+func is_checked_in(key: String = "") -> bool:
+	if key == "":
+		key = CheckIn.today_key()
+	return checkin_dates.has(key)
+
+
+func can_checkin_today() -> bool:
+	return not checkin_dates.has(CheckIn.today_key())
+
+
+func can_makeup(key: String, today: String = "") -> bool:
+	if today == "":
+		today = CheckIn.today_key()
+	return CheckIn.can_makeup(checkin_dates, makeup_cards, key, today)
+
+
+func checkin_week_slots() -> Array:
+	return CheckIn.week_slots(checkin_dates, CheckIn.today_key(), makeup_cards)
+
+
+func is_badge_unlocked(milestone_index: int) -> bool:
+	if milestone_index < 0 or milestone_index >= CheckIn.MILESTONES.size():
+		return false
+	return checkin_total_days() >= int(CheckIn.MILESTONES[milestone_index]["days"])
+
+
+## 执行签到（key 为空 = 今日签到；指定过去日期 = 使用补签卡补签）。
+## 返回 ok / reason / date / makeup / streak / total_days / new_milestones / new_cards / unlocked_chars。
+func do_checkin(key: String = "") -> Dictionary:
+	var today := CheckIn.today_key()
+	var target := today if key == "" else key
+	if target == today:
+		if checkin_dates.has(target):
+			return {"ok": false, "reason": "already", "date": target}
+	elif not CheckIn.can_makeup(checkin_dates, makeup_cards, target, today):
+		return {"ok": false, "reason": "cannot_makeup", "date": target}
+	else:
+		makeup_cards -= 1
+
+	var before_total := checkin_total_days()
+	var before_chars := CheckIn.unlocked_reward_char_ids(before_total)
+	checkin_dates[target] = true
+	var after_total := checkin_total_days()
+
+	var new_milestones: Array = []
+	var new_cards := 0
+	for m in CheckIn.MILESTONES:
+		var need := int(m["days"])
+		if need > before_total and need <= after_total:
+			new_milestones.append(m)
+			makeup_cards += int(m["cards"])
+			new_cards += int(m["cards"])
+
+	var after_chars := CheckIn.unlocked_reward_char_ids(after_total)
+	var unlocked_chars: Array = []
+	for cid in after_chars:
+		if not before_chars.has(cid):
+			unlocked_chars.append(cid)
+
+	save_progress()
+	checkin_changed.emit()
+	progress_changed.emit()
+	return {
+		"ok": true,
+		"date": target,
+		"makeup": target != today,
+		"streak": checkin_current_streak(today),
+		"total_days": after_total,
+		"new_milestones": new_milestones,
+		"new_cards": new_cards,
+		"unlocked_chars": unlocked_chars,
+		"whisper_key": CheckIn.daily_whisper_key(today),
+	}
 
 
 func set_paused(paused: bool) -> void:

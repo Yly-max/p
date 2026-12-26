@@ -21,6 +21,8 @@ func _ready() -> void:
 	var old_transition: bool = SceneTransition.transition_enabled
 	var old_char: String = GameManager.character_id
 	var old_colors: Dictionary = GameManager.character_colors.duplicate(true)
+	var old_checkin_dates: Dictionary = GameManager.checkin_dates.duplicate(true)
+	var old_makeup_cards: int = GameManager.makeup_cards
 
 	GameManager.persistence_enabled = false
 	GameManager.unlocked = 1
@@ -47,6 +49,8 @@ func _ready() -> void:
 	GameManager.key_bindings = old_bindings
 	GameManager.character_id = old_char
 	GameManager.character_colors = old_colors
+	GameManager.checkin_dates = old_checkin_dates
+	GameManager.makeup_cards = old_makeup_cards
 	GameManager.apply_character_theme()
 	GameManager._apply_input_layout()
 	SceneTransition.transition_enabled = old_transition
@@ -360,6 +364,7 @@ func _run_all() -> void:
 			var parent_node := rk.get_node("Solids") if kind == "ice" else rk.get_node("Entities")
 			_check(not _find_by_script(parent_node.get_children(), suffix).is_empty(), "%s 机关未正确实例化" % kind)
 			await _free_level(rk)
+	await _check_checkin_system()
 
 
 func _check_v2_systems() -> void:
@@ -392,3 +397,130 @@ func _check_v2_systems() -> void:
 	GameManager.streak = 0
 	GameManager.best_streak = 0
 	GameManager.run_deaths = 0
+
+
+func _check_checkin_system() -> void:
+	print("== 9. 每日签到、补签、里程碑与限定配色 ==")
+	const CheckInData = preload("res://scripts/data/CheckInData.gd")
+	const CheckInScene = preload("res://scenes/CheckIn.tscn")
+
+	# 纯公历日期运算（含闰年、跨月、跨年）
+	_check(CheckInData.key_to_daynum("1970-01-01") == 0, "1970-01-01 应换算为第 0 天")
+	_check(CheckInData.daynum_to_key(0) == "1970-01-01", "第 0 天应还原为 1970-01-01")
+	var probe_keys := ["2024-02-28", "2024-02-29", "2024-03-01", "2026-12-26", "2026-12-31", "2027-01-01"]
+	for pk in probe_keys:
+		_check(CheckInData.daynum_to_key(CheckInData.key_to_daynum(pk)) == pk, "日期往返不一致：%s" % pk)
+	_check(CheckInData.offset_key("2024-02-28", 1) == "2024-02-29", "闰年 2 月 29 日计算错误")
+	_check(CheckInData.offset_key("2026-12-31", 1) == "2027-01-01", "跨年加一天错误")
+	_check(CheckInData.offset_key("2027-01-01", -1) == "2026-12-31", "跨年前推一天错误")
+	_check(CheckInData.days_between("2026-12-24", "2026-12-26") == 2, "日期间隔天数错误")
+	_check(CheckInData.is_valid_key("2026-02-29") == false and CheckInData.is_valid_key("2026-12-26") == true, "非法日期识别错误")
+
+	# 连签与断签规则
+	var today := CheckInData.today_key()
+	var y1 := CheckInData.offset_key(today, -1)
+	var y2 := CheckInData.offset_key(today, -2)
+	var y5 := CheckInData.offset_key(today, -5)
+	var dmap := {y1: true, y2: true}
+	_check(CheckInData.current_streak(dmap, today) == 2, "今日未签时应保留截至昨日的连签 2，当前 %d" % CheckInData.current_streak(dmap, today))
+	dmap[today] = true
+	_check(CheckInData.current_streak(dmap, today) == 3, "今日签到后连签应为 3")
+	# 再构造 -4..-7 的一段 4 天连签（与今日段之间隔着 -3 断签日）
+	for ago in range(4, 8):
+		dmap[CheckInData.offset_key(today, -ago)] = true
+	_check(CheckInData.current_streak(dmap, today) == 3, "中间断签不应把早期天数并入当前连签")
+	_check(CheckInData.best_streak(dmap) == 4, "最高连签应为 4，实际 %d" % CheckInData.best_streak(dmap))
+	_check(CheckInData.best_streak({}) == 0 and CheckInData.current_streak({}, today) == 0, "空记录连签应为 0")
+	_check(CheckInData.unlocked_badge_date({y1: true, today: true, y2: true}, 2) == y1.replace("-", "."), "徽章达成日期应按第 N 天对应日期计算")
+
+	# 补签窗口与补签卡限制
+	_check(CheckInData.can_makeup({}, 1, y1, today) and CheckInData.can_makeup({}, 1, CheckInData.offset_key(today, -3), today), "前 1~3 天应可补签")
+	_check(not CheckInData.can_makeup({}, 1, CheckInData.offset_key(today, -4), today), "前 4 天超出补签窗口应不可补签")
+	_check(not CheckInData.can_makeup({}, 0, y1, today), "补签卡为 0 时不可补签")
+	_check(not CheckInData.can_makeup({y1: true}, 1, y1, today), "已签到的日子不可重复补签")
+	_check(not CheckInData.can_makeup({}, 1, today, today), "补签接口不能直接补今日（应走普通签到）")
+
+	# GameManager 实际签到 / 补签 / 里程碑发放 / 角色解锁
+	GameManager.checkin_dates = {}
+	GameManager.makeup_cards = 0
+	var r0: Dictionary = GameManager.do_checkin()
+	_check(bool(r0["ok"]) and int(r0["total_days"]) == 1 and int(r0["streak"]) == 1, "首次签到应成功且累计 1 天、连签 1 天")
+	_check((r0["new_milestones"] as Array).size() == 1 and GameManager.makeup_cards == 1, "累计 1 天里程碑应解锁并赠送 1 张补签卡")
+	var r_dup: Dictionary = GameManager.do_checkin()
+	_check(not bool(r_dup["ok"]) and str(r_dup["reason"]) == "already" and GameManager.checkin_total_days() == 1, "同日重复签到应被拒绝且不增加天数")
+
+	# 用补签卡补昨天（消耗 1 张，当前连签变为 2）
+	_check(GameManager.can_makeup(y1), "昨日漏签在持有补签卡时应可补签")
+	var rm: Dictionary = GameManager.do_checkin(y1)
+	_check(bool(rm["ok"]) and bool(rm["makeup"]) and int(rm["streak"]) == 2, "补签昨日应成功并将连签恢复到 2")
+	_check(GameManager.makeup_cards == 0, "补签后应扣减 1 张补签卡，当前 %d" % GameManager.makeup_cards)
+	# 补签消耗为 0，补签本身若跨过新里程碑会再发奖；此处 total 从 1→2，未跨新里程碑，应保持 0
+	_check(not GameManager.can_makeup(CheckInData.offset_key(today, -4)), "无卡或超期时 GameManager.can_makeup 应为 false")
+
+	# 累计 3 天解锁 m2 里程碑与「琥珀铜」限定配色
+	GameManager.checkin_dates = {today: true, y1: true}
+	GameManager.makeup_cards = 1
+	var r2: Dictionary = GameManager.do_checkin(y2)
+	_check(bool(r2["ok"]) and int(r2["total_days"]) == 3, "第三次累计签到后累计应为 3")
+	_check((r2["unlocked_chars"] as Array).has("reward_amber"), "累计 3 天应解锁 reward_amber 限定配色")
+	_check(GameManager.is_character_unlocked("reward_amber") and not GameManager.is_character_unlocked("reward_lime"), "琥珀铜应已解锁而星轨青柠未解锁")
+	_check(Characters.has_id("reward_amber") and Characters.CHARACTERS.size() == 8, "角色目录应保留 8 基础角色并支持限定角色 ID")
+	var prev_char: String = GameManager.character_id
+	GameManager.set_character("reward_lime")
+	_check(GameManager.character_id == prev_char, "未解锁的限定角色应不可装备")
+	GameManager.set_character("reward_amber")
+	_check(GameManager.character_id == "reward_amber" and UiKit.C_ORANGE.is_equal_approx(Characters.default_color("reward_amber")), "装备琥珀铜后角色与主题色应同步更新")
+
+	var expected_cards_after_r2: int = GameManager.makeup_cards
+	# 存档持久化读写
+	var old_path: String = GameManager.save_path
+	var old_persist: bool = GameManager.persistence_enabled
+	var test_save := "user://checkin_test_save.cfg"
+	var abs_save := ProjectSettings.globalize_path(test_save)
+	if FileAccess.file_exists(test_save):
+		DirAccess.remove_absolute(abs_save)
+	GameManager.save_path = test_save
+	GameManager.persistence_enabled = true
+	GameManager.save_progress()
+	GameManager.checkin_dates = {}
+	GameManager.makeup_cards = 0
+	GameManager.load_save()
+	_check(GameManager.checkin_total_days() == 3 and GameManager.checkin_dates.has(today) and GameManager.checkin_dates.has(y2), "签到日期列表应正确保存并读回")
+	_check(int(GameManager.makeup_cards) == expected_cards_after_r2, "补签卡数量应随存档读回（期望 %d，实际 %d）" % [expected_cards_after_r2, GameManager.makeup_cards])
+	_check(GameManager.character_id == "reward_amber", "已解锁的限定角色选择应随存档读回")
+	DirAccess.remove_absolute(abs_save)
+	GameManager.save_path = old_path
+	GameManager.persistence_enabled = false
+
+	# 四语言文案完整性
+	for lang in ["zh_CN", "en", "ja", "ko"]:
+		GameManager.set_language(lang)
+		_check(I18n.t("menu_checkin") != "menu_checkin" and I18n.t("ci_b6_name") != "ci_b6_name", "语言 %s 缺少签到/徽章文案" % lang)
+		_check(I18n.t("ci_whisper_13") != "ci_whisper_13" and I18n.t("char_reward_lime_name") != "char_reward_lime_name", "语言 %s 缺少赠语/限定角色文案" % lang)
+		_check(I18n.weekday_label(today).length() >= 1, "语言 %s 星期标签为空" % lang)
+	GameManager.set_language("zh_CN")
+
+	# CheckIn 场景实例化与按钮签到流程
+	GameManager.checkin_dates = {}
+	GameManager.makeup_cards = 0
+	GameManager.character_id = "orange"
+	GameManager.reset_character_color()
+	var scene = CheckInScene.instantiate()
+	add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(scene._flame != null and scene._badge_cards.size() == 6 and scene._char_row.get_child_count() == 4, "签到场景组件应完整（火苗/6 徽章/4 限定配色）")
+	_check(scene._makeup_btn.disabled, "无补签卡时补签按钮应禁用")
+	scene._on_check_button_pressed()
+	for _f in range(36):
+		await get_tree().process_frame
+	_check(GameManager.is_checked_in(today) and not scene._badge_cards[0].locked, "点击签到后今日已签且第一枚徽章点亮")
+	_check(scene._char_row.get_child_count() == 4, "签到刷新后限定配色卡片仍为 4 张")
+	# 翻转已解锁徽章查看赠言
+	scene._badge_cards[0]._on_self_pressed()
+	_check(scene._badge_cards[0].flipped, "点击已解锁徽章应切换翻面状态")
+	scene.queue_free()
+	await get_tree().process_frame
+
+	GameManager.checkin_dates.clear()
+	GameManager.makeup_cards = 0

@@ -10,7 +10,7 @@ const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
 const HeroPreview = preload("res://scripts/ui/HeroPreview.gd")
 const ColorBar = preload("res://scripts/ui/ColorBar.gd")
 
-const CARD_SIZE := Vector2(138, 116)
+const CARD_SIZE := Vector2(138, 96)
 const PREVIEW_W := 528.0
 
 var _backdrop: Control
@@ -70,7 +70,7 @@ func _rebuild() -> void:
 	_build_left()
 	_build_preview()
 	if _back_button != null:
-		_back_button.call_deferred("grab_focus")
+		call_deferred("_grab_focus_safe")
 
 
 # ---------------------------------------------------------------------------
@@ -137,25 +137,93 @@ func _build_header() -> void:
 # ---------------------------------------------------------------------------
 func _build_left() -> void:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(box)
-	box.position = Vector2(64, 122)
+	box.position = Vector2(64, 120)
 	box.size = Vector2(600, 580)
 
-	box.add_child(UiKit.make_label(I18n.t("char_roster"), 17, UiKit.C_ORANGE_DARK, true))
+	box.add_child(UiKit.make_label(I18n.t("char_roster"), 15, UiKit.C_ORANGE_DARK, true))
 
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(grid)
 	for c in Characters.CHARACTERS:
 		grid.add_child(_make_char_card(c))
 
-	box.add_child(UiKit.make_spacer(Vector2(0, 4)))
+	box.add_child(UiKit.make_label(I18n.t("ci_reward_title") + "  ·  " + I18n.t("ci_reward_sub"), 12, UiKit.C_ORANGE_DARK, true))
+	var rgrid := GridContainer.new()
+	rgrid.columns = 4
+	rgrid.add_theme_constant_override("h_separation", 12)
+	rgrid.add_theme_constant_override("v_separation", 6)
+	rgrid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(rgrid)
+	for rc in Characters.reward_characters():
+		rgrid.add_child(_make_reward_char_card(rc))
+
+	box.add_child(UiKit.make_spacer(Vector2(0, 2)))
 	box.add_child(_build_color_panel())
+
+
+func _make_reward_char_card(rc: Dictionary) -> Button:
+	var id := str(rc["id"])
+	var unlocked: bool = GameManager.is_character_unlocked(id)
+	var selected := id == GameManager.character_id
+	var color: Color = rc["color"]
+	var card := Button.new()
+	card.custom_minimum_size = Vector2(138, 62)
+	card.focus_mode = Control.FOCUS_ALL
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
+	card.disabled = not unlocked
+	card.tooltip_text = I18n.t(str(rc["tag_key"]))
+
+	if selected:
+		card.add_theme_stylebox_override("normal", UiKit.make_style_box(UiKit.C_ORANGE, UiKit.C_ORANGE_DARK, 2, 0.0, 0.0))
+		card.add_theme_stylebox_override("disabled", UiKit.make_style_box(UiKit.C_ORANGE, UiKit.C_ORANGE_DARK, 2, 0.0, 0.0))
+	else:
+		var bg := UiKit.C_SLATE if unlocked else Color("#CFC5B6")
+		var bd := UiKit.C_SLATE_LIGHT if unlocked else Color("#B7AC9C")
+		card.add_theme_stylebox_override("normal", UiKit.make_style_box(bg, bd, 2, 0.0, 0.0))
+		card.add_theme_stylebox_override("disabled", UiKit.make_style_box(bg, bd, 2, 0.0, 0.0))
+	card.add_theme_stylebox_override("hover", UiKit.make_style_box(UiKit.C_SLATE_LIGHT if unlocked else Color("#CFC5B6"), UiKit.C_ORANGE, 2, 0.0, 0.0))
+	card.add_theme_stylebox_override("focus", UiKit.make_style_box(Color(0, 0, 0, 0), UiKit.C_ORANGE, 3, 0.0, 0.0))
+
+	var hrow := HBoxContainer.new()
+	hrow.add_theme_constant_override("separation", 6)
+	hrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(hrow)
+	hrow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hrow.offset_left = 6.0
+	hrow.offset_right = -4.0
+
+	var hero: Control = HeroPreview.new()
+	hero.hero_size = 26.0
+	hero.custom_minimum_size = Vector2(32, 52)
+	hero.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var pal: Dictionary = ThemePalette.from_body(color)
+	var body_c: Color = pal["body"] if unlocked else pal["body"].lerp(Color("#9E968A"), 0.55)
+	hero.call("set_colors", body_c, pal["outline"], pal["highlight"])
+	hrow.add_child(hero)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hrow.add_child(col)
+	var ncol := UiKit.C_ACCENT_FG if selected else (UiKit.C_TEXT_LIGHT if unlocked else Color("#5C554C"))
+	var ncol_fg: Color = ncol
+	col.add_child(UiKit.make_label(I18n.t(str(rc["name_key"])), 11, ncol_fg, true))
+	var sub_txt := I18n.t("ci_reward_using") if selected else (I18n.t("ci_reward_equip") if unlocked else I18n.t("ci_reward_locked") % int(rc["unlock_days"]))
+	var sub_col := UiKit.C_ACCENT_FG if selected else (UiKit.C_ORANGE_LIGHT if unlocked else Color("#7D7368"))
+	col.add_child(UiKit.make_label(sub_txt, 9, sub_col, true))
+
+	if unlocked:
+		card.pressed.connect(_on_char_pressed.bind(id))
+	return card
 
 
 func _make_char_card(c: Dictionary) -> Button:
@@ -183,8 +251,8 @@ func _make_char_card(c: Dictionary) -> Button:
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_theme_constant_override("margin_left", 6)
 	margin.add_theme_constant_override("margin_right", 6)
-	margin.add_theme_constant_override("margin_top", 7)
-	margin.add_theme_constant_override("margin_bottom", 6)
+	margin.add_theme_constant_override("margin_top", 5)
+	margin.add_theme_constant_override("margin_bottom", 4)
 	card.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -195,20 +263,20 @@ func _make_char_card(c: Dictionary) -> Button:
 	margin.add_child(col)
 
 	var hero: Control = HeroPreview.new()
-	hero.hero_size = 42.0
-	hero.custom_minimum_size = Vector2(0, 48)
+	hero.hero_size = 34.0
+	hero.custom_minimum_size = Vector2(0, 36)
 	hero.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	hero.call("set_colors", pal["body"], pal["outline"], pal["highlight"])
 	col.add_child(hero)
 
 	var name_col := UiKit.C_ACCENT_FG if selected else UiKit.C_TEXT_LIGHT
-	var name_label := UiKit.make_label(I18n.t(str(c["name_key"])), 16, name_col, true)
+	var name_label := UiKit.make_label(I18n.t(str(c["name_key"])), 14, name_col, true)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(name_label)
 
 	var sub_text := I18n.t("char_using") if selected else I18n.t("char_custom_badge") if GameManager.character_colors.has(id) else "#" + color.to_html(false).to_upper()
 	var sub_col := Color(UiKit.C_ACCENT_FG.r, UiKit.C_ACCENT_FG.g, UiKit.C_ACCENT_FG.b, 0.78) if selected else (UiKit.C_ORANGE_LIGHT if GameManager.character_colors.has(id) else Color("#9FB0C2"))
-	var sub_label := UiKit.make_label(sub_text, 11, sub_col, true)
+	var sub_label := UiKit.make_label(sub_text, 10, sub_col, true)
 	sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(sub_label)
 
@@ -222,10 +290,10 @@ func _make_char_card(c: Dictionary) -> Button:
 
 
 func _build_color_panel() -> PanelContainer:
-	var panel := UiKit.make_panel(UiKit.C_CREAM, UiKit.C_SLATE, 2, 14.0)
+	var panel := UiKit.make_panel(UiKit.C_CREAM, UiKit.C_SLATE, 2, 12.0)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 7)
+	box.add_theme_constant_override("separation", 5)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(box)
 
@@ -233,11 +301,11 @@ func _build_color_panel() -> PanelContainer:
 	top_row.add_theme_constant_override("separation", 10)
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(top_row)
-	top_row.add_child(UiKit.make_label(I18n.t("char_custom"), 17, UiKit.C_SLATE, true))
+	top_row.add_child(UiKit.make_label(I18n.t("char_custom"), 15, UiKit.C_SLATE, true))
 	var top_spacer := UiKit.make_spacer(Vector2(0, 0))
 	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(top_spacer)
-	var reset_btn := UiKit.make_button(I18n.t("char_reset"), false, 132.0, 32.0, 14)
+	var reset_btn := UiKit.make_button(I18n.t("char_reset"), false, 124.0, 28.0, 13)
 	reset_btn.disabled = not GameManager.is_custom_color()
 	reset_btn.pressed.connect(_on_reset_pressed)
 	top_row.add_child(reset_btn)
@@ -250,7 +318,7 @@ func _build_color_panel() -> PanelContainer:
 	var current := GameManager.active_color()
 	for sc in Characters.SWATCHES:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(27, 26)
+		b.custom_minimum_size = Vector2(27, 22)
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var is_cur := _colors_close(sc, current)
@@ -278,7 +346,7 @@ func _build_color_panel() -> PanelContainer:
 		row.add_child(lab)
 
 		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(380, 26)
+		holder.custom_minimum_size = Vector2(380, 22)
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(holder)
@@ -287,8 +355,8 @@ func _build_color_panel() -> PanelContainer:
 		bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		bar.offset_left = 8.0
 		bar.offset_right = -8.0
-		bar.offset_top = 5.0
-		bar.offset_bottom = -5.0
+		bar.offset_top = 4.0
+		bar.offset_bottom = -4.0
 		bar.call("configure", key, _working)
 		holder.add_child(bar)
 		_bars[key] = bar
@@ -499,6 +567,11 @@ func _preview_color(color: Color) -> void:
 
 func _colors_close(a: Color, b: Color) -> bool:
 	return absf(a.r - b.r) < 0.012 and absf(a.g - b.g) < 0.012 and absf(a.b - b.b) < 0.012
+
+
+func _grab_focus_safe() -> void:
+	if is_instance_valid(_back_button) and _back_button.is_inside_tree() and is_inside_tree():
+		_back_button.grab_focus()
 
 
 func _on_back_pressed() -> void:

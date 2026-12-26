@@ -6,6 +6,8 @@ const MainMenuScene = preload("res://scenes/MainMenu.tscn")
 const LevelSelectScene = preload("res://scenes/LevelSelect.tscn")
 const CharacterScene = preload("res://scenes/CharacterSelect.tscn")
 const JournalScene = preload("res://scenes/WhisperJournal.tscn")
+const CheckInScene = preload("res://scenes/CheckIn.tscn")
+const CheckInData = preload("res://scripts/data/CheckInData.gd")
 const LevelRootScene = preload("res://scenes/level/LevelRoot.tscn")
 
 const OUT_DIR := "res://screenshots"
@@ -55,6 +57,72 @@ func _ready() -> void:
 	menu_en.queue_free()
 	await _frames(4)
 	GameManager.set_language("zh_CN")
+
+	# 每日签到（每张截图使用全新实例，规避 ANGLE 软件渲染多次回读伪影）
+	var saved_ci_dates: Dictionary = GameManager.checkin_dates.duplicate(true)
+	var saved_ci_cards: int = GameManager.makeup_cards
+	var ci_today := CheckInData.today_key()
+	var pre_dates := {
+		CheckInData.offset_key(ci_today, -1): true,
+		CheckInData.offset_key(ci_today, -4): true,
+	}
+	GameManager.character_id = "orange"
+	GameManager.character_colors = {}
+	GameManager.apply_character_theme()
+
+	# 1) 待签到状态：部分周进度、可补签格、徽章进度
+	GameManager.checkin_dates = pre_dates.duplicate(true)
+	GameManager.makeup_cards = 2
+	var ci_a = _spawn_fresh_checkin()
+	await _frames(12)
+	await _shot("08_checkin_ready")
+	ci_a.queue_free()
+	await _frames(4)
+
+	# 2) 签到瞬间庆祝：火苗 flare、纸屑喷射、里程碑进度填满
+	GameManager.checkin_dates = pre_dates.duplicate(true)
+	GameManager.makeup_cards = 2
+	var ci_b = _spawn_fresh_checkin()
+	await _frames(12)
+	ci_b._on_check_button_pressed()
+	await _frames(26)
+	await _shot("08b_checkin_celebrate")
+	ci_b.queue_free()
+	await _frames(4)
+
+	# 3) 解锁后：翻面赠言 + 装备琥珀铜联动主题 + 今日赠语
+	GameManager.checkin_dates = pre_dates.duplicate(true)
+	GameManager.checkin_dates[ci_today] = true
+	GameManager.makeup_cards = 3
+	GameManager.character_id = "orange"
+	GameManager.character_colors = {}
+	GameManager.apply_character_theme()
+	var ci_c = _spawn_fresh_checkin()
+	await _frames(12)
+	ci_c._badge_cards[0]._on_self_pressed()
+	ci_c._on_reward_char_pressed("reward_amber")
+	await _frames(40)
+	await _shot("08c_checkin_done")
+	await _shot("08d_checkin_amber_theme")
+	ci_c.queue_free()
+	await _frames(4)
+
+	# 4) 英文界面独立实例
+	GameManager.set_language("en")
+	GameManager.character_id = "orange"
+	GameManager.character_colors = {}
+	GameManager.apply_character_theme()
+	var ci_en = _spawn_fresh_checkin()
+	await _frames(12)
+	await _shot("08e_checkin_en")
+	ci_en.queue_free()
+	await _frames(4)
+	GameManager.set_language("zh_CN")
+	GameManager.checkin_dates = saved_ci_dates
+	GameManager.makeup_cards = saved_ci_cards
+	GameManager.character_id = "orange"
+	GameManager.character_colors = {}
+	GameManager.apply_character_theme()
 
 	# 角色选择：橙 / 天蓝 / 自定义紫
 	var csel = CharacterScene.instantiate()
@@ -142,6 +210,16 @@ func _ready() -> void:
 	GameManager.best_streak = 0
 	print("CAPTURE DONE")
 	get_tree().quit(0)
+
+
+func _spawn_fresh_checkin() -> Control:
+	var ci = CheckInScene.instantiate()
+	if not ci.has_method("_on_check_button_pressed"):
+		push_error("CheckIn 脚本未挂载，终止截图")
+		get_tree().quit(1)
+		return null
+	add_child(ci)
+	return ci
 
 
 func _frames(n: int) -> void:

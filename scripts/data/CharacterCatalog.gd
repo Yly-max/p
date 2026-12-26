@@ -1,5 +1,6 @@
 extends RefCounted
 ## 角色图鉴：所有角色共用橙色方块的矩形造型，只改变主体配色；颜色可自由自定义。
+## 前 8 位为基础预设角色，另有 4 位每日签到限定配色角色（REWARD_CHARACTERS）按累计签到天数解锁。
 
 const DEFAULT_ID := "orange"
 
@@ -23,8 +24,16 @@ const SWATCHES := [
 ]
 
 
+static func reward_characters() -> Array:
+	const CheckIn = preload("res://scripts/data/CheckInData.gd")
+	return CheckIn.REWARD_CHARACTERS
+
+
 static func has_id(id: String) -> bool:
 	for c in CHARACTERS:
+		if str(c["id"]) == id:
+			return true
+	for c in reward_characters():
 		if str(c["id"]) == id:
 			return true
 	return false
@@ -32,6 +41,9 @@ static func has_id(id: String) -> bool:
 
 static func get_character(id: String) -> Dictionary:
 	for c in CHARACTERS:
+		if str(c["id"]) == id:
+			return c
+	for c in reward_characters():
 		if str(c["id"]) == id:
 			return c
 	return CHARACTERS[0]

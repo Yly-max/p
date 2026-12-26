@@ -107,6 +107,16 @@ func _run_all() -> void:
 		return
 	_check(menu._start_button != null and menu._char_button != null and menu._help_button != null, "主菜单应有开始/角色/说明按钮")
 	_check(menu._continue_button != null and menu._daily_button != null and menu._journal_button != null, "主菜单应有继续/每日/寄语册按钮")
+	_check(menu._checkin_button != null, "主菜单应有每日签到按钮")
+	menu._on_checkin_pressed()
+	var ci = await _wait_scene("CheckIn", menu)
+	_check(ci != null and ci._badge_cards.size() == 6, "每日签到按钮应进入签到界面")
+	if ci != null:
+		ci._on_back()
+		menu = await _wait_scene("MainMenu", ci)
+		_check(menu != null, "签到界面返回应回到主菜单")
+		if menu == null:
+			return
 	menu._on_journal_pressed()
 	var journal = await _wait_scene("WhisperJournal", menu)
 	_check(journal != null, "寄语册按钮应进入寄语册界面")
@@ -135,6 +145,20 @@ func _run_all() -> void:
 		csel._on_reset_pressed()
 		await _wait_frames(3)
 		_check(not GameManager.is_custom_color() and UiKit.C_ORANGE.is_equal_approx(Characters.default_color("sky")), "恢复默认色应清除自定义")
+		# 签到限定角色：未解锁不可选，解锁后可正常切换
+		csel._on_char_pressed("reward_amber")
+		_check(GameManager.character_id == "sky", "未解锁的签到限定角色不应被选中")
+		var saved_dates: Dictionary = GameManager.checkin_dates.duplicate(true)
+		var today := GameManager.checkin_dates
+		GameManager.checkin_dates = {}
+		for k in range(1, 4):
+			GameManager.checkin_dates["2026-11-%02d" % k] = true
+		csel._rebuild()
+		csel._on_char_pressed("reward_amber")
+		await _wait_frames(3)
+		_check(GameManager.character_id == "reward_amber", "累计 3 天解锁后应可选中琥珀铜角色")
+		GameManager.checkin_dates = saved_dates
+		GameManager.set_character("sky")
 		csel._on_back_pressed()
 		menu = await _wait_scene("MainMenu", csel)
 		_check(menu != null, "角色界面返回应回到主菜单")
