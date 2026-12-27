@@ -51,7 +51,7 @@ func _ready() -> void:
 	_check_area.monitoring = true
 	var check_shape := CollisionShape2D.new()
 	var check_rect := RectangleShape2D.new()
-	check_rect.size = Vector2(36, 36)
+	check_rect.size = Vector2(40, 40)
 	check_shape.shape = check_rect
 	_check_area.add_child(check_shape)
 	add_child(_check_area)

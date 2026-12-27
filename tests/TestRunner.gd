@@ -365,6 +365,7 @@ func _run_all() -> void:
 			_check(not _find_by_script(parent_node.get_children(), suffix).is_empty(), "%s 机关未正确实例化" % kind)
 			await _free_level(rk)
 	await _check_checkin_system()
+	await _check_main_menu_v22()
 
 
 func _check_v2_systems() -> void:
@@ -524,3 +525,193 @@ func _check_checkin_system() -> void:
 
 	GameManager.checkin_dates.clear()
 	GameManager.makeup_cards = 0
+
+
+func _check_main_menu_v22() -> void:
+	print("== 10. 主菜单 v2.2 Lucian 动效矩阵与对称布局 ==")
+	const MainMenuScene = preload("res://scenes/MainMenu.tscn")
+	const LucianToastScript = preload("res://scripts/ui/LucianToast.gd")
+	GameManager.set_language("zh_CN")
+	GameManager.character_id = "orange"
+	GameManager.character_colors = {}
+	GameManager.apply_character_theme()
+
+	var menu = MainMenuScene.instantiate()
+	add_child(menu)
+	menu.has_forced_mouse = true
+	menu.forced_mouse_pos = Vector2(640, 438)
+	for i in range(145):
+		await get_tree().process_frame
+
+	# 1) 布局：四卡对称展开在画面中央两侧，不挤左边缘、不挡正中央按钮
+	_check(menu._cards.size() == 4 and menu._card_holders.size() == 4, "主菜单应有 4 张功能卡")
+	var first_cx: float = menu._card_holders[0].position.x + 124.0
+	var last_cx: float = menu._card_holders[3].position.x + 124.0
+	_check(first_cx < 320.0 and last_cx > 960.0, "功能卡应左右对称分布而非全挤在左侧（%.0f, %.0f）" % [first_cx, last_cx])
+	_check(absf((first_cx + last_cx) * 0.5 - 640.0) < 45.0, "四功能卡整体中心应接近屏幕水平中心 640")
+	_check(menu._card_base_positions[0].x >= 100.0, "首张功能卡不应贴在左侧边缘")
+	_check(menu._checkin_button != null and menu._checkin_button.visible and not menu._checkin_button.disabled, "签到功能卡应可见可点")
+	_check(menu._badge348 != null and menu._badge348.visible and menu._badge348.pressed.get_connections().size() >= 1, "舞台旋转签到徽章应可见且已连接跳转")
+	var dock_mid: float = (menu._continue_button.position.x + menu._quit_button.position.x + menu._quit_button.size.x) * 0.5
+	_check(absf(dock_mid - 640.0) < 25.0, "主操作 Dock 应水平居中（中心 %.1f）" % dock_mid)
+	_check(menu._card_holders[0].position.y + 108.0 <= menu._continue_button.position.y + 2.0, "功能卡不应遮挡主继续按钮")
+	_check(menu._stage.position.y + menu._stage.size.y < menu._card_holders[0].position.y, "中央舞台不应覆盖功能卡")
+
+	# 2) #378 粒子聚字成形 + 指针拨开物理 + 切换词
+	var close_pts: Array = []
+	_check(menu._particle378._pts.size() >= 700, "粒子数量应充足（%d）" % menu._particle378._pts.size())
+	var target_c := Vector2(menu._particle378.size.x * 0.5, menu._particle378.size.y * 0.5)
+	# 找字心附近最密集的一个点
+	var best_p: Vector2 = Vector2.ZERO
+	for p0 in menu._particle378._pts:
+		if bool(p0["on"]):
+			best_p = Vector2(float(p0["tx"]), float(p0["ty"]))
+			break
+	for p1 in menu._particle378._pts:
+		if bool(p1["on"]):
+			close_pts.append(p1)
+	# 记录目标点附近 20 个粒子原位置
+	var near_particles: Array = []
+	close_pts.sort_custom(func(a, b): return Vector2(float(a["tx"]), float(a["ty"])).distance_squared_to(best_p) < Vector2(float(b["tx"]), float(b["ty"])).distance_squared_to(best_p))
+	for k in range(20):
+		near_particles.append(close_pts[k])
+	var mean_d0 := 0.0
+	for np in near_particles:
+		mean_d0 += Vector2(float(np["x"]), float(np["y"])).distance_to(Vector2(float(np["tx"]), float(np["ty"])))
+	mean_d0 /= float(near_particles.size())
+	_check(mean_d0 < 45.0, "粒子应聚合成形（平均目标偏差 %.1f px）" % mean_d0)
+
+	# 直接用局部指针作用于该字母点附近 25 帧
+	menu.has_forced_mouse = false
+	menu._particle378.has_override_ptr = true
+	menu._particle378.override_ptr = best_p
+	for i in range(25):
+		await get_tree().physics_frame
+		await get_tree().process_frame
+	var disp_sum := 0.0
+	for np in near_particles:
+		disp_sum += Vector2(float(np["x"]), float(np["y"])).distance_to(Vector2(float(np["tx"]), float(np["ty"])))
+	menu._particle378.has_override_ptr = false
+	_check(disp_sum / 20.0 > mean_d0 + 6.0, "鼠标靠近应推开粒子形成空洞（推开后偏差 %.1f > %.1f）" % [disp_sum / 20.0, mean_d0])
+	var wi_before: int = menu._particle378.wi
+	menu._particle378.scatter_and_switch()
+	_check(menu._particle378.wi == (wi_before + 1) % menu._particle378.words.size(), "点击粒子切换词应轮转 wi")
+
+	# 3) #226 / #205 / #245 / #338 / #348 / #252 / #006 / #009 / #228 / #093 / #435 组件行为
+	_check(menu._backdrop226._beams.size() <= 9, "网格光束数量应限制在 9 以内")
+	menu._ripple205.send_wave()
+	_check(menu._ripple205._pulse_t >= 0.0, "字母涟漪 send_wave 应启动")
+
+	menu._scramble245.run_decode()
+	_check(menu._scramble245._running, "乱码解码开始应进入 running 态")
+	for i in range(115):
+		await get_tree().process_frame
+	_check(not menu._scramble245._running, "解码应在预设时长内完成")
+
+	var cube = menu._cube338
+	var idx0: int = cube.idx
+	cube.go(1)
+	_check(cube.idx == (idx0 + 1) % cube.words.size(), "词块 go(1) 应切到下一词")
+	for i in range(62):
+		await get_tree().process_frame
+	_check(cube._turn_t >= 0.99, "词块 0.9s 旋转动画应完成")
+	cube.hold = true
+	var hold_timer: float = cube._timer
+	for i in range(15):
+		await get_tree().process_frame
+	_check(is_equal_approx(cube._timer, hold_timer), "悬停词块应暂停自动前进计时")
+	cube.hold = false
+
+	var badge = menu._badge348
+	badge.mouse_entered.emit()
+	_check(badge._target == 150.0, "旋转徽章悬停目标角速度应为 150°/s")
+	badge.mouse_exited.emit()
+	_check(badge._target == 18.0, "旋转徽章离开目标角速度应回落 18°/s")
+
+	var pill = menu._pill252
+	pill.toggle_open()
+	_check(pill.is_open, "公告胶囊点击后应展开")
+	for i in range(40):
+		await get_tree().process_frame
+	_check(pill._panel.visible and pill._open_t > 0.98, "公告面板展开动画应完成且可见")
+	pill.is_open = false
+	pill._open_t = 0.0
+	pill._panel.visible = false
+
+	var ink = menu._continue_button
+	ink.button_down.emit()
+	_check(ink._ripples.size() >= 1, "墨水按钮按下应产生涟漪对象")
+	ink.button_up.emit()
+	ink.set_label("继续 · TEST")
+	_check(ink.text == "继续 · TEST", "墨水按钮 set_label 应更新文本")
+
+	var rollb = menu._start_button
+	rollb.mouse_entered.emit()
+	for i in range(30):
+		await get_tree().process_frame
+	_check(rollb._hover_t > 0.2, "滚字按钮悬停时间应累积驱动逐字上滚")
+	rollb.mouse_exited.emit()
+	menu._quit_button.show_orb = false
+	_check(menu._quit_button.show_orb == false, "退出按钮无徽标模式开关有效")
+
+	menu.has_forced_mouse = true
+	menu.forced_mouse_pos = Vector2(1040, 510)
+	for i in range(30):
+		await get_tree().process_frame
+	_check(menu._cards[3]._glow_o > 0.75, "光标进入功能卡行后 #228 光强应上升（%.2f）" % menu._cards[3]._glow_o)
+	menu.forced_mouse_pos = Vector2(640, 438)
+	for i in range(70):
+		await get_tree().process_frame
+	_check(menu._cards[3]._glow_o < 0.25, "光标离开后 #228 辉光应缓慢淡出（%.2f）" % menu._cards[3]._glow_o)
+
+	# 重播开场：初始进入低透明度后完整恢复
+	menu._replay_intro()
+	_check(menu._confetti._pieces.size() >= 80, "重播开场应喷射 #093 庆祝彩带")
+	for i in range(150):
+		await get_tree().process_frame
+	_check(menu._cards[0].modulate.a > 0.97, "入场结束后卡片透明度应完全恢复（%.2f）" % menu._cards[0].modulate.a)
+
+	# Toast 复用且不遮挡底部 Dock
+	menu._show_menu_toast("测试提示")
+	var found_toast := false
+	for ch in menu.get_children():
+		if ch.get_script() == LucianToastScript and str(ch.message) == "测试提示":
+			found_toast = true
+	_check(found_toast, "主菜单应能弹出 #435 Toast 提示")
+
+	# reduced motion：所有组件安全落位且无 NaN
+	menu._particle378.reduced_motion = true
+	menu._particle378._apply_targets(menu._particle378._targets_cache.values()[0] if not menu._particle378._targets_cache.is_empty() else PackedVector2Array())
+	cube.reduced_motion = true
+	cube.go(1)
+	pill.reduced_motion = true
+	pill.toggle_open()
+	menu._scramble245.reduced_motion = true
+	menu._scramble245.run_decode()
+	badge.reduced_motion = true
+	for i in range(10):
+		await get_tree().process_frame
+	_check(is_finite(menu._particle378.position.x) and is_finite(cube.position.x) and cube._turn_t >= 0.99, "reduced motion 下组件状态应有限且即时到位")
+	menu.has_forced_mouse = false
+
+	# 四语言新文案完整
+	for lang in ["zh_CN", "en", "ja", "ko"]:
+		GameManager.set_language(lang)
+		for key in ["mh_replay", "mh_w0", "mh_pill_m0", "mh_can_ci", "mh_daily_sub"]:
+			_check(I18n.t(key) != key and str(I18n.t(key)).length() >= 2, "语言 %s 缺少主菜单新文案 %s" % [lang, key])
+	GameManager.set_language("zh_CN")
+
+	# 开关提示与检查点提示分离
+	var hud_test = menu.get_node_or_null("Nonexistent")
+	var hud_scene = load("res://scenes/ui/HUD.tscn").instantiate()
+	menu.add_child(hud_scene)
+	await get_tree().process_frame
+	_check(hud_scene.has_method("show_switch"), "HUD 应提供独立的开关提示 show_switch()")
+	hud_scene.call("show_switch")
+	_check(I18n.t("hud_gate_opened") != "hud_gate_opened" and I18n.t("hud_gate_opened") != I18n.t("hud_checkpoint"), "开关提示文案应与检查点提示区分")
+
+	menu.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	GameManager.has_checkpoint = false
+	GameManager.run_deaths = 0

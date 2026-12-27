@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第五章 · 折跃：传送门与开关闸门，把空间和因果一起变成谜题。"""
-from common import L
+from common import L, auto_k, auto_k
 
 
 def b1(c):
@@ -51,7 +51,7 @@ def b5(c):
     c.set(22, 14, "D"); c.set(22, 13, "D")
     c.put(2, 14, "P"); c.put(34, 14, "G")
     c.add_c(5, 13); c.add_c(13, 7); c.add_c(28, 13)
-
+    auto_k(c)
 
 def b6(c):
     c.ground(0, 37)
@@ -82,7 +82,7 @@ def b8(c):
     c.put(8, 14, "E")
     c.put(2, 14, "P"); c.put(35, 14, "G")
     c.add_c(4, 13); c.add_c(14, 13); c.add_c(33, 13)
-
+    auto_k(c)
 
 def b9(c):
     c.ground(0, 8)
@@ -94,7 +94,7 @@ def b9(c):
     c.set(30, 14, "D"); c.set(30, 13, "D")
     c.put(2, 14, "P"); c.put(35, 14, "G")
     c.add_c(7, 11); c.add_c(14, 7); c.add_c(28, 13)
-
+    auto_k(c)
 
 def b10(c):
     c.ground(0, 8)
@@ -106,6 +106,7 @@ def b10(c):
     c.set(27, 14, "D"); c.set(27, 13, "D")
     c.put(2, 14, "P"); c.put(34, 14, "G")
     c.add_c(4, 13); c.add_c(13, 7); c.add_c(31, 13)
+    auto_k(c)
 
 
 CHAPTER5 = [

@@ -54,6 +54,8 @@ func _draw() -> void:
 func _on_body_entered(body) -> void:
 	if is_active or body == null or not body.has_method("die"):
 		return
+	if bool(body.get("dead")):
+		return
 	is_active = true
 	_burst(global_position + Vector2(0, -24), Color("#2EC4B6"), 8, 90.0, 0.45, 5.0)
 	GameManager.set_checkpoint(respawn_position)

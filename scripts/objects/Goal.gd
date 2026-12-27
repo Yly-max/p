@@ -52,6 +52,8 @@ func _draw() -> void:
 func _on_body_entered(body) -> void:
 	if _reached or body == null or not body.has_method("die"):
 		return
+	if bool(body.get("dead")):
+		return
 	_reached = true
 	_burst(global_position + Vector2(0, -28), Color("#8FE3DB"), 14, 140.0, 0.60, 6.0)
 	if AudioManager != null:

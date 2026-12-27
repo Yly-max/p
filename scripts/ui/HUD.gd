@@ -157,8 +157,21 @@ func set_time(seconds: float) -> void:
 
 
 func show_checkpoint() -> void:
+	_show_hud_toast(I18n.t("hud_checkpoint"))
+
+
+func show_switch() -> void:
+	# 开关开闸提示与检查点存档提示区分，避免玩家误以为重生点已移动
+	_show_hud_toast(I18n.t("hud_gate_opened"))
+
+
+func _show_hud_toast(msg: String) -> void:
+	# 同时最多保留 1 条 HUD Toast，防止开关与检查点同帧触发时叠在一起
+	for ch in get_children():
+		if ch.get_script() == LucianToast:
+			ch.queue_free()
 	var toast: Control = LucianToast.new()
-	toast.set("message", I18n.t("hud_checkpoint"))
+	toast.set("message", msg)
 	toast.set("duration", 2.2)
 	add_child(toast)
 

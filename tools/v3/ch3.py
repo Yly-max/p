@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第三章 · 锋芒：尖刺与齿轮锯齿，把操作收窄到「刚好」二字。"""
-from common import L
+from common import L, auto_k, auto_k
 
 
 def b1(c):
@@ -32,9 +32,10 @@ def b3(c):
 
 def b4(c):
     c.ground(0, 36)
-    c.saw(10, 13, 24, 13, 80)
+    c.saw(10, 12, 24, 12, 80)
     c.put(2, 14, "P"); c.put(34, 14, "G")
-    c.add_c(9, 12); c.add_c(17, 11); c.add_c(26, 12)
+    c.add_c(6, 12); c.add_c(17, 11); c.add_c(26, 12)
+    auto_k(c)
 
 
 def b5(c):
@@ -69,7 +70,7 @@ def b8(c):
     c.ground(15, 24, 12); c.ground(25, 29, 14); c.ground(30, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
     c.add_c(12, 11); c.add_c(19, 10); c.add_c(27, 12)
-
+    auto_k(c)
 
 def b9(c):
     c.ground(0, 6)
@@ -86,10 +87,11 @@ def b10(c):
     c.ground(0, 7)
     c.set(10, 14, "X"); c.set(15, 14, "^"); c.set(16, 14, "^")
     c.ground(8, 20)
-    c.saw(23, 13, 31, 13, 95)
+    c.saw(23, 12, 31, 12, 95)
     c.ground(21, 34); c.ground(35, 41, 14)
     c.put(2, 14, "P"); c.put(39, 13, "G")
     c.add_c(10, 11); c.add_c(16, 11); c.add_c(27, 11)
+    auto_k(c)
 
 
 CHAPTER3 = [

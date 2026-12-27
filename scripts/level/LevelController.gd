@@ -162,7 +162,10 @@ func _on_switch_activated(_switch, gates: Array) -> void:
 	for gate in gates:
 		gate.call("open_gate")
 	if hud != null:
-		hud.show_checkpoint()
+		if hud.has_method("show_switch"):
+			hud.show_switch()
+		else:
+			hud.show_checkpoint()
 
 
 func _on_player_died() -> void:
@@ -187,7 +190,9 @@ func _on_respawn_timeout() -> void:
 
 
 func _on_goal_reached() -> void:
-	if level_finished:
+	if level_finished or respawning:
+		return
+	if player != null and bool(player.get("dead")):
 		return
 	level_finished = true
 	if player != null:
@@ -229,8 +234,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_pause()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("restart"):
-		if level_finished or respawning:
+		if level_finished:
 			return
+		# 死亡重生等待期也允许手动重开，避免极端情况下卡死在重生状态
+		respawning = false
+		if _respawn_timer != null:
+			_respawn_timer.stop()
 		GameManager.retry_level()
 		get_viewport().set_input_as_handled()
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第六章 · 归途：全机关精炼收束，每一关都是一句关于「继续走」的话。"""
-from common import L
+from common import L, auto_k, auto_k
 
 
 def b1(c):
@@ -17,11 +17,12 @@ def b2(c):
     c.ground(0, 6); c.put(5, 14, "S")
     c.ground(11, 20, 13)
     for x in range(11, 20): c.set(x, 13, "I")
-    c.saw(13, 11, 18, 11, 90)
+    c.saw(13, 10, 18, 10, 90)
     c.ground(21, 26, 14); c.set(23, 13, "X")
     c.ground(27, 38)
     c.put(2, 14, "P"); c.put(36, 14, "G")
-    c.add_c(9, 8); c.add_c(15, 10); c.add_c(32, 13)
+    c.add_c(9, 8); c.add_c(15, 9); c.add_c(32, 13)
+    auto_k(c)
 
 
 def b3(c):
@@ -76,7 +77,8 @@ def b7(c):
     c.set(30, 14, "D"); c.set(30, 13, "D")
     c.ground(26, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(13, 12); c.add_c(23, 13); c.add_c(33, 13)
+    c.add_c(11, 13); c.add_c(23, 13); c.add_c(33, 13)
+    auto_k(c)
 
 
 def b8(c):
@@ -98,7 +100,7 @@ def b9(c):
     c.ground(34, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
     c.add_c(9, 8); c.add_c(20, 7); c.add_c(31, 11)
-
+    auto_k(c)
 
 def b10(c):
     c.ground(0, 7); c.ground(8, 10, 14)
@@ -110,6 +112,7 @@ def b10(c):
     c.ground(33, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
     c.add_c(9, 12); c.add_c(23, 7); c.add_c(37, 13)
+    auto_k(c)
 
 
 CHAPTER6 = [

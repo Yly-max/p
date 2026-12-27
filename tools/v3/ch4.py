@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第四章 · 流转：冰面、碎裂块与移动平台，学会借势与等时机。"""
-from common import L
+from common import L, auto_k, auto_k
 
 
 def b1(c):
@@ -33,7 +33,7 @@ def b4(c):
     c.ground(21, 26); c.ground(30, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
     c.add_c(18, 13); c.add_c(23, 13); c.add_c(32, 13)
-
+    auto_k(c)
 
 def b5(c):
     c.ground(0, 8)
@@ -59,7 +59,7 @@ def b7(c):
     c.ground(17, 23, 11); c.ground(27, 31, 13); c.ground(32, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
     c.add_c(11, 11); c.add_c(20, 9); c.add_c(29, 11)
-
+    auto_k(c)
 
 def b8(c):
     c.ground(0, 6); c.put(5, 14, "S")
@@ -76,7 +76,7 @@ def b9(c):
     c.ground(33, 40)
     c.put(2, 14, "P"); c.put(38, 14, "G")
     c.add_c(12, 12); c.add_c(19, 13); c.add_c(27, 12)
-
+    auto_k(c)
 
 def b10(c):
     c.ground(0, 5); c.ground(6, 11, 15, "I")
@@ -86,6 +86,7 @@ def b10(c):
     c.ground(21, 28, 10); c.ground(29, 33, 13); c.ground(34, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
     c.add_c(9, 13); c.add_c(24, 8); c.add_c(31, 11)
+    auto_k(c)
 
 
 CHAPTER4 = [
