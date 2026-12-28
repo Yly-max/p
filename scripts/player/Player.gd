@@ -24,6 +24,7 @@ signal landed
 @export var spring_velocity := -1000.0
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
+const PlayerTrailScript = preload("res://scripts/player/PlayerTrail.gd")
 
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var art: Node2D = $Visual/RollPivot/Art
@@ -47,6 +48,9 @@ func _ready() -> void:
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_VELOCITY
 	art.reset_visual()
 	art.set_facing(facing)
+	var trail := PlayerTrailScript.new()
+	trail.set("player_ref", self)
+	add_child(trail)
 
 
 func _physics_process(delta: float) -> void:

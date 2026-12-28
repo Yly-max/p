@@ -16,10 +16,10 @@
 
 仓库：<https://github.com/Yly-max/p>　·　发行版：<https://github.com/Yly-max/p/releases>
 
-| 平台 | 直接下载（v2.2.0） |
+| 平台 | 直接下载（v2.3.0） |
 | --- | --- |
-| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.2.0/OrangeRoll.exe) |
-| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.2.0/OrangeRoll.apk) |
+| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.3.0/OrangeRoll.exe) |
+| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.3.0/OrangeRoll.apk) |
 | 源码（Git） | `git clone https://github.com/Yly-max/p.git` |
 
 构建产物不纳入 Git 仓库，统一以 GitHub Release 附件形式发行；`build/Web/` 可从源码按下方导出命令重新生成。
@@ -51,9 +51,10 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 7. **继续游戏**：主菜单首按钮直接显示下一关编号与名称，一键回到上次进度。
 8. **Godot 原生能力**：Tween 动效、程序化合成音效与 BGM（`AudioManager` 随章节切换舒缓/主旋律）、相机震屏、矩形粒子、ConfigFile 存档、Time 日期系统、InputMap 键盘/手柄/触屏重绑定、动态主题色。
 9. **每日签到（v2.1 新增）**：累计签到天数永不清零；断签不丢累计奖励，可使用里程碑赠送的「补签卡」补最近 3 天漏签。每天签到可得一句「今日赠语」，累计 1 / 3 / 7 / 14 / 21 / 30 天解锁 6 枚限定徽章、补签卡与 4 款限定角色配色（琥珀铜 / 极光碧 / 星云洋红 / 星轨青柠），所有奖励写入 `user://save.cfg`。
-10. **中途检查点（v2.2 新增）**：在后半程 15 个多机关/长关卡的安全地面增设检查点旗 `K`（自动避开锯齿与平台轨迹，经实机静置与通关验证）。踩下开关开闸时 HUD 会明确提示「闸门已开启」，不再与「检查点已记录」混淆。
-11. **全新主菜单（v2.2 重做）**：去掉左侧臃肿按钮柱，改为「中央深色舞台 + 居中四张功能卡（签到/每日/角色/寄语册）+ 居中主操作 Dock」对称布局。舞台由粒子聚字、网格光束、可展开扫光公告胶囊、3D 滚动词块、旋转签到徽章与方块跑酷演出组成，支持一键重播开场。
-12. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 移植 `#002` 按钮弹性、`#006` 墨水涟漪、`#009` 滚字按钮、`#039` 滑动指示、`#093` 庆祝彩带、`#205` 字母涟漪、`#216` 交错入场与重播、`#226` 网格光束、`#228` 光标辉光卡片、`#245` 乱码解码、`#252` 扫光公告胶囊、`#270` 光标视差、`#338` 滚动词块、`#348` 旋转文字徽章、`#372` 进度条、`#378` 粒子聚字、`#379` 生长火苗连签、`#386` 徽章解锁与翻面、`#435` Toast；保留矩形几何造型与动态主题色，源码与说明均标注 MIT License。
+10. **中途检查点与关卡打磨（v2.2–v2.3）**：在后半程 **21 个多机关/长关卡**的安全地面增设检查点旗 `K`（自动避开锯齿与平台轨迹，全部通过真实死亡重生→静置→通关验证）。修正 3 处贴头锯齿与 1 处宝石压轨道陷阱；踩下开关开闸时 HUD 明确提示「闸门已开启」，不再与「检查点已记录」混淆。
+11. **主菜单「原版骨架 · 精密仪器感」（v2.3 回归简洁）**：保留原版奶油主题色、右侧轻跳方块与左上干净标题，不放大场面、不放大动画（仅 0.2s 极轻淡入）。菜单组采用 2×3 紧凑网格（签到在第一行右侧醒目位置，带未签黄点），配合细线同心方框校准环、四角括号与可一键换色的色票；按钮遵循大厂动效规范（120–160ms 强 ease-out、外框不动只动内部标记）。
+12. **关卡视觉丰富（v2.3 新增）**：6 个章节各有专属远景几何风貌（阶梯方框、弹力方环、锋芒锯齿线、流转冰晶菱形、折跃门框折线、归途星芒坐标）与带窗格镂空的几何建筑群、柔和天光光束；主角增加高速运动方块拖影，终点门增加雷达扩散方环与上升光点。全部为纯视觉增强，零物理改动。
+13. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 移植并保留 `#002` 按钮弹性、`#039` 选关滑动指示与交错入场、`#372` 进度条（主菜单星数条与结算）、`#379` 生长火苗连签、`#386` 徽章解锁与翻面（签到徽章与结算星级）、`#093` 庆祝彩带、`#435` 弹簧 Toast（主菜单提示与 HUD）；保留矩形几何造型与动态主题色，源码与说明均标注 MIT License。
 
 ![结算与寄语](screenshots/05_result.png)
 ![寄语册](screenshots/07_journal.png)
@@ -111,11 +112,12 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 ![每日签到](screenshots/08_checkin_ready.png)
 ![签到奖励与翻转徽章](screenshots/08c_checkin_done.png)
 
-## 主菜单（v2.2 舞台式开场）
+## 主菜单与关卡细节（v2.3）
 
-![新主菜单](screenshots/menu_v22_01_cn.png)
-![拨开粒子与网格点亮](screenshots/menu_v22_02_particles_scatter.png)
-![功能卡跨卡辉光](screenshots/menu_v22_03_card_glow_hover.png)
+![v2.3 主菜单](screenshots/menu_v23_01_cn.png)
+![天蓝主题英文界面](screenshots/menu_v23_03_sky_en.png)
+![第三章背景与方块拖影](screenshots/rich_level_ch3_saw.png)
+![第五章传送门与终点](screenshots/rich_level_ch5_portal_goal.png)
 
 ![蓝色主题](screenshots/01d_character_sky.png)
 ![紫色主题](screenshots/01e_character_violet.png)
@@ -159,11 +161,11 @@ python "D:/Godot/p/tests/level_solver.py"
 ```
 
 - `level_solver.py` / `tools/v3/reach.py`：离线物理求解器，60/60 通过结构校验、终点与 3 枚收集品可达。
-- `TestRunner`（504 项）：60 关解析与实例化、输入映射、跳跃手感、角色与主题色、四语言、寄语/星级/连胜/每日挑战、新机关实例化、签到系统与主菜单全部 Lucian 组件交互/布局对称/reduced-motion 检查。
+- `TestRunner`（479 项）：60 关解析与实例化、输入映射、跳跃手感、角色与主题色、四语言、寄语/星级/连胜/每日挑战、新机关实例化、签到系统与主菜单按钮微交互/布局紧凑度/色票换色/reduced-motion 检查。
 - `FlowTest`（56 项）：主菜单 → 签到页 → 寄语册 → 角色选择 → 选关 → 关卡 → 暂停/重开 → 结算寄语与星级 → 下一关 → 存档读写。
 - `Playtest`（35 项）：真实物理输入验证弹簧、危险块、齿轮锯、传送门、开关闸门、冰面、移动平台载人、单向平台、碎裂桥与角色颜色。
 - `AutoPlayAll`（实机自动通关机器人）：在真实 Godot 物理中用 A* 规划与闭环按键驱动主角跑完 **60/60 普通关卡 + 60/60 镜像每日关卡**（运行 `AutoPlayAll.tscn` 加 `-- --from=0 --to=60`）。
-- `ProdBootstrap.tscn`（生产链路检查，185 项）：验证含检查点关卡的真实 `start_level` → 踩开关/检查点 → 死亡 → 0.45s 自动重载重生 → 检查点静置安全 → 从检查点通关与结算面板。
+- `ProdBootstrap.tscn`（生产链路检查，257 项）：验证含检查点关卡的真实 `start_level` → 踩开关/检查点 → 死亡 → 0.45s 自动重载重生 → 检查点静置安全 → 从检查点通关与结算面板。
 
 重新生成 60 关与目录：`python tools/v3/export.py`。  
 截图重生成：`"$GODOT" --fixed-fps 60 --resolution 1280x720 --path "D:/Godot/p" res://tests/Capture.tscn`。
@@ -177,7 +179,7 @@ python "D:/Godot/p/tests/level_solver.py"
 ```
 
 - Windows：`build/OrangeRoll.exe`，单文件，双击即可运行。
-- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.2.0（versionCode 6），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
+- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.3.0（versionCode 7），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
 - Web：`build/Web/`（`index.html` + `.wasm` + `.pck` 等）。
 
 ## 已知边界

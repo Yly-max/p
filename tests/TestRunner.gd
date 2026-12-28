@@ -528,9 +528,9 @@ func _check_checkin_system() -> void:
 
 
 func _check_main_menu_v22() -> void:
-	print("== 10. 主菜单 v2.2 Lucian 动效矩阵与对称布局 ==")
+	print("== 10. 主菜单 v2.3 干净原版+ 布局与克制动效 ==")
 	const MainMenuScene = preload("res://scenes/MainMenu.tscn")
-	const LucianToastScript = preload("res://scripts/ui/LucianToast.gd")
+	const BgScript = preload("res://scripts/level/Background.gd")
 	GameManager.set_language("zh_CN")
 	GameManager.character_id = "orange"
 	GameManager.character_colors = {}
@@ -538,180 +538,87 @@ func _check_main_menu_v22() -> void:
 
 	var menu = MainMenuScene.instantiate()
 	add_child(menu)
-	menu.has_forced_mouse = true
-	menu.forced_mouse_pos = Vector2(640, 438)
-	for i in range(145):
+	for i in range(20):
 		await get_tree().process_frame
 
-	# 1) 布局：四卡对称展开在画面中央两侧，不挤左边缘、不挡正中央按钮
-	_check(menu._cards.size() == 4 and menu._card_holders.size() == 4, "主菜单应有 4 张功能卡")
-	var first_cx: float = menu._card_holders[0].position.x + 124.0
-	var last_cx: float = menu._card_holders[3].position.x + 124.0
-	_check(first_cx < 320.0 and last_cx > 960.0, "功能卡应左右对称分布而非全挤在左侧（%.0f, %.0f）" % [first_cx, last_cx])
-	_check(absf((first_cx + last_cx) * 0.5 - 640.0) < 45.0, "四功能卡整体中心应接近屏幕水平中心 640")
-	_check(menu._card_base_positions[0].x >= 100.0, "首张功能卡不应贴在左侧边缘")
-	_check(menu._checkin_button != null and menu._checkin_button.visible and not menu._checkin_button.disabled, "签到功能卡应可见可点")
-	_check(menu._badge348 != null and menu._badge348.visible and menu._badge348.pressed.get_connections().size() >= 1, "舞台旋转签到徽章应可见且已连接跳转")
-	var dock_mid: float = (menu._continue_button.position.x + menu._quit_button.position.x + menu._quit_button.size.x) * 0.5
-	_check(absf(dock_mid - 640.0) < 25.0, "主操作 Dock 应水平居中（中心 %.1f）" % dock_mid)
-	_check(menu._card_holders[0].position.y + 108.0 <= menu._continue_button.position.y + 2.0, "功能卡不应遮挡主继续按钮")
-	_check(menu._stage.position.y + menu._stage.size.y < menu._card_holders[0].position.y, "中央舞台不应覆盖功能卡")
+	# 1) 原有核心按钮全部存在且可点击（FlowTest 兼容）
+	_check(menu._start_button != null and menu._char_button != null and menu._help_button != null, "主菜单应有开始/角色/说明按钮")
+	_check(menu._continue_button != null and menu._daily_button != null and menu._journal_button != null, "主菜单应有继续/每日/寄语册按钮")
+	_check(menu._checkin_button != null and menu._quit_button != null, "主菜单应有签到与退出按钮")
+	_check(not menu._checkin_button.disabled and menu._checkin_button.visible, "签到按钮应可见可用")
 
-	# 2) #378 粒子聚字成形 + 指针拨开物理 + 切换词
-	var close_pts: Array = []
-	_check(menu._particle378._pts.size() >= 700, "粒子数量应充足（%d）" % menu._particle378._pts.size())
-	var target_c := Vector2(menu._particle378.size.x * 0.5, menu._particle378.size.y * 0.5)
-	# 找字心附近最密集的一个点
-	var best_p: Vector2 = Vector2.ZERO
-	for p0 in menu._particle378._pts:
-		if bool(p0["on"]):
-			best_p = Vector2(float(p0["tx"]), float(p0["ty"]))
-			break
-	for p1 in menu._particle378._pts:
-		if bool(p1["on"]):
-			close_pts.append(p1)
-	# 记录目标点附近 20 个粒子原位置
-	var near_particles: Array = []
-	close_pts.sort_custom(func(a, b): return Vector2(float(a["tx"]), float(a["ty"])).distance_squared_to(best_p) < Vector2(float(b["tx"]), float(b["ty"])).distance_squared_to(best_p))
-	for k in range(20):
-		near_particles.append(close_pts[k])
-	var mean_d0 := 0.0
-	for np in near_particles:
-		mean_d0 += Vector2(float(np["x"]), float(np["y"])).distance_to(Vector2(float(np["tx"]), float(np["ty"])))
-	mean_d0 /= float(near_particles.size())
-	_check(mean_d0 < 45.0, "粒子应聚合成形（平均目标偏差 %.1f px）" % mean_d0)
+	# 2) 布局回到原版骨架但更紧凑：左栏舒适留白（x=116 不贴左边缘）、2x3 网格短而整齐、右半边留给方块主角展示
+	_check(absf(menu._continue_button.position.x - 116.0) < 1.0 and menu._continue_button.size.x == 420.0, "主继续按钮宽度应与原版主列一致（420px）")
+	_check(menu._start_button.position.y < menu._daily_button.position.y and menu._checkin_button.position.y == menu._start_button.position.y, "签到应在第一行右侧（2x3 网格）")
+	_check(menu._checkin_button.position.x > menu._start_button.position.x + 100.0, "签到与选关并列第一行，位置醒目不偏僻")
+	_check(menu._continue_button.position.x + menu._continue_button.size.x <= 540.0, "菜单列不侵占右侧方块主角展示区")
+	_check(menu._quit_button.position.y < 470.0 and menu._star_bar.position.y < 565.0, "菜单组纵向高度克制，不像 8 连按钮柱那样臃肿下拉")
+	_check(menu._backdrop.show_hero and menu._backdrop.show_precision and menu._backdrop.interactive_showcase, "背景保留原版主角并开启精密框与色票互动")
 
-	# 直接用局部指针作用于该字母点附近 25 帧
-	menu.has_forced_mouse = false
-	menu._particle378.has_override_ptr = true
-	menu._particle378.override_ptr = best_p
-	for i in range(25):
-		await get_tree().physics_frame
+	# 3) 入场极轻（仅 0.2s 淡入，无位移与粒子喧闹），完成后完全清晰
+	_check(is_equal_approx(menu._content_root.modulate.a, 1.0) and menu._content_root.position == Vector2.ZERO, "菜单入场应快速完成且位置零偏移")
+
+	# 4) MenuCleanButton 悬停微交互（内部标记生长，外框不动）
+	var b0: Button = menu._start_button
+	var pos0 := b0.position
+	b0.mouse_entered.emit()
+	for i in range(14):
 		await get_tree().process_frame
-	var disp_sum := 0.0
-	for np in near_particles:
-		disp_sum += Vector2(float(np["x"]), float(np["y"])).distance_to(Vector2(float(np["tx"]), float(np["ty"])))
-	menu._particle378.has_override_ptr = false
-	_check(disp_sum / 20.0 > mean_d0 + 6.0, "鼠标靠近应推开粒子形成空洞（推开后偏差 %.1f > %.1f）" % [disp_sum / 20.0, mean_d0])
-	var wi_before: int = menu._particle378.wi
-	menu._particle378.scatter_and_switch()
-	_check(menu._particle378.wi == (wi_before + 1) % menu._particle378.words.size(), "点击粒子切换词应轮转 wi")
-
-	# 3) #226 / #205 / #245 / #338 / #348 / #252 / #006 / #009 / #228 / #093 / #435 组件行为
-	_check(menu._backdrop226._beams.size() <= 9, "网格光束数量应限制在 9 以内")
-	menu._ripple205.send_wave()
-	_check(menu._ripple205._pulse_t >= 0.0, "字母涟漪 send_wave 应启动")
-
-	menu._scramble245.run_decode()
-	_check(menu._scramble245._running, "乱码解码开始应进入 running 态")
-	for i in range(115):
+	_check(float(b0.get("_hover")) > 0.5, "按钮悬停进度应平滑上升（%.2f）" % float(b0.get("_hover")))
+	_check(b0.position == pos0, "悬停时按钮外框位置必须保持不变（防抖动）")
+	b0.mouse_exited.emit()
+	for i in range(16):
 		await get_tree().process_frame
-	_check(not menu._scramble245._running, "解码应在预设时长内完成")
+	_check(float(b0.get("_hover")) < 0.05, "鼠标移开后悬停反馈应回落")
 
-	var cube = menu._cube338
-	var idx0: int = cube.idx
-	cube.go(1)
-	_check(cube.idx == (idx0 + 1) % cube.words.size(), "词块 go(1) 应切到下一词")
-	for i in range(62):
-		await get_tree().process_frame
-	_check(cube._turn_t >= 0.99, "词块 0.9s 旋转动画应完成")
-	cube.hold = true
-	var hold_timer: float = cube._timer
-	for i in range(15):
-		await get_tree().process_frame
-	_check(is_equal_approx(cube._timer, hold_timer), "悬停词块应暂停自动前进计时")
-	cube.hold = false
+	# 5) 色票一键切换主题色 + 点击主菜单角色预览即时互动
+	menu._on_quick_swatch("sky")
+	_check(GameManager.character_id == "sky" and UiKit.C_ORANGE.is_equal_approx(Color("#3B8DFF")), "点击色票 sky 后主题色应立即切换为天蓝")
+	menu._on_quick_swatch("orange")
+	_check(GameManager.character_id == "orange", "切回橙色主题正常")
 
-	var badge = menu._badge348
-	badge.mouse_entered.emit()
-	_check(badge._target == 150.0, "旋转徽章悬停目标角速度应为 150°/s")
-	badge.mouse_exited.emit()
-	_check(badge._target == 18.0, "旋转徽章离开目标角速度应回落 18°/s")
+	# 模拟鼠标点击右侧方块主角触发手动小跳
+	var hs: Dictionary = menu._backdrop._hop_state()
+	var click_ev := InputEventMouseButton.new()
+	click_ev.pressed = true
+	click_ev.button_index = MOUSE_BUTTON_LEFT
+	click_ev.position = Vector2(float(hs["x"]), float(hs["y"]))
+	menu._backdrop._gui_input(click_ev)
+	_check(float(menu._backdrop.get("_manual_jump_t")) >= 0.0, "点击右侧主角应触发一次手动跳跃回应")
 
-	var pill = menu._pill252
-	pill.toggle_open()
-	_check(pill.is_open, "公告胶囊点击后应展开")
-	for i in range(40):
-		await get_tree().process_frame
-	_check(pill._panel.visible and pill._open_t > 0.98, "公告面板展开动画应完成且可见")
-	pill.is_open = false
-	pill._open_t = 0.0
-	pill._panel.visible = false
+	# reduced motion：背景跳跃停止位移旋转，主角色票提示仍在
+	menu._backdrop.set("reduced_motion", true)
+	menu._backdrop.set("_manual_jump_t", -1.0)
+	var rm_st: Dictionary = menu._backdrop._hop_state()
+	_check(float(rm_st["h"]) == 0.0 and float(rm_st["rot"]) == 0.0, "reduced motion 下展示主角应停止上下跳动与旋转")
+	menu._backdrop.set("reduced_motion", false)
 
-	var ink = menu._continue_button
-	ink.button_down.emit()
-	_check(ink._ripples.size() >= 1, "墨水按钮按下应产生涟漪对象")
-	ink.button_up.emit()
-	ink.set_label("继续 · TEST")
-	_check(ink.text == "继续 · TEST", "墨水按钮 set_label 应更新文本")
+	# 6) 帮助与改键弹窗保持完好
+	menu._show_help()
+	_check(menu._help_overlay.visible, "操作说明弹窗应能正常打开")
+	menu._hide_help()
+	_check(not menu._help_overlay.visible, "操作说明弹窗应能正常关闭")
 
-	var rollb = menu._start_button
-	rollb.mouse_entered.emit()
-	for i in range(30):
-		await get_tree().process_frame
-	_check(rollb._hover_t > 0.2, "滚字按钮悬停时间应累积驱动逐字上滚")
-	rollb.mouse_exited.emit()
-	menu._quit_button.show_orb = false
-	_check(menu._quit_button.show_orb == false, "退出按钮无徽标模式开关有效")
-
-	menu.has_forced_mouse = true
-	menu.forced_mouse_pos = Vector2(1040, 510)
-	for i in range(30):
-		await get_tree().process_frame
-	_check(menu._cards[3]._glow_o > 0.75, "光标进入功能卡行后 #228 光强应上升（%.2f）" % menu._cards[3]._glow_o)
-	menu.forced_mouse_pos = Vector2(640, 438)
-	for i in range(70):
-		await get_tree().process_frame
-	_check(menu._cards[3]._glow_o < 0.25, "光标离开后 #228 辉光应缓慢淡出（%.2f）" % menu._cards[3]._glow_o)
-
-	# 重播开场：初始进入低透明度后完整恢复
-	menu._replay_intro()
-	_check(menu._confetti._pieces.size() >= 80, "重播开场应喷射 #093 庆祝彩带")
-	for i in range(150):
-		await get_tree().process_frame
-	_check(menu._cards[0].modulate.a > 0.97, "入场结束后卡片透明度应完全恢复（%.2f）" % menu._cards[0].modulate.a)
-
-	# Toast 复用且不遮挡底部 Dock
-	menu._show_menu_toast("测试提示")
-	var found_toast := false
-	for ch in menu.get_children():
-		if ch.get_script() == LucianToastScript and str(ch.message) == "测试提示":
-			found_toast = true
-	_check(found_toast, "主菜单应能弹出 #435 Toast 提示")
-
-	# reduced motion：所有组件安全落位且无 NaN
-	menu._particle378.reduced_motion = true
-	menu._particle378._apply_targets(menu._particle378._targets_cache.values()[0] if not menu._particle378._targets_cache.is_empty() else PackedVector2Array())
-	cube.reduced_motion = true
-	cube.go(1)
-	pill.reduced_motion = true
-	pill.toggle_open()
-	menu._scramble245.reduced_motion = true
-	menu._scramble245.run_decode()
-	badge.reduced_motion = true
-	for i in range(10):
-		await get_tree().process_frame
-	_check(is_finite(menu._particle378.position.x) and is_finite(cube.position.x) and cube._turn_t >= 0.99, "reduced motion 下组件状态应有限且即时到位")
-	menu.has_forced_mouse = false
-
-	# 四语言新文案完整
+	# 7) 四语言主菜单键与页脚版本齐全
 	for lang in ["zh_CN", "en", "ja", "ko"]:
 		GameManager.set_language(lang)
-		for key in ["mh_replay", "mh_w0", "mh_pill_m0", "mh_can_ci", "mh_daily_sub"]:
-			_check(I18n.t(key) != key and str(I18n.t(key)).length() >= 2, "语言 %s 缺少主菜单新文案 %s" % [lang, key])
+		_check(I18n.t("mc_swatch_hint") != "mc_swatch_hint" and I18n.t("menu_footer").contains("v2.3.0"), "语言 %s 主菜单新文案/页脚版本应正确" % lang)
 	GameManager.set_language("zh_CN")
-
-	# 开关提示与检查点提示分离
-	var hud_test = menu.get_node_or_null("Nonexistent")
-	var hud_scene = load("res://scenes/ui/HUD.tscn").instantiate()
-	menu.add_child(hud_scene)
-	await get_tree().process_frame
-	_check(hud_scene.has_method("show_switch"), "HUD 应提供独立的开关提示 show_switch()")
-	hud_scene.call("show_switch")
-	_check(I18n.t("hud_gate_opened") != "hud_gate_opened" and I18n.t("hud_gate_opened") != I18n.t("hud_checkpoint"), "开关提示文案应与检查点提示区分")
+	menu._refresh_progress()
 
 	menu.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+	# 8) 6 章独立背景风貌脚本与主角拖影组件正常实例化
+	for ch in range(6):
+		var bg = BgScript.new()
+		bg.configure("cream", Vector2(1680, 720), ch * 10 + 3, ch)
+		add_child(bg)
+		_check(bg.chapter_index == ch, "第 %d 章背景章节索引应正确设置" % (ch + 1))
+		bg.queue_free()
+	var trail_script = load("res://scripts/player/PlayerTrail.gd")
+	_check(trail_script != null, "主角运动拖影脚本应可正常加载")
+
 	GameManager.has_checkpoint = false
 	GameManager.run_deaths = 0

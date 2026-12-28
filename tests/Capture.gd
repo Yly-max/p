@@ -35,9 +35,7 @@ func _ready() -> void:
 	# 主菜单 / 说明 / 按键
 	var menu = MainMenuScene.instantiate()
 	add_child(menu)
-	menu.has_forced_mouse = true
-	menu.forced_mouse_pos = Vector2(640, 438)
-	await _frames(150)
+	await _frames(25)
 	await _shot("01_main_menu")
 	menu._show_help()
 	await _frames(6)
@@ -54,9 +52,7 @@ func _ready() -> void:
 	GameManager.set_language("en")
 	var menu_en = MainMenuScene.instantiate()
 	add_child(menu_en)
-	menu_en.has_forced_mouse = true
-	menu_en.forced_mouse_pos = Vector2(640, 438)
-	await _frames(155)
+	await _frames(25)
 	await _shot("01b_main_menu_en")
 	menu_en.queue_free()
 	await _frames(4)

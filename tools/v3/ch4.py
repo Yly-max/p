@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第四章 · 流转：冰面、碎裂块与移动平台，学会借势与等时机。"""
-from common import L, auto_k, auto_k
+from common import L, auto_k
 
 
 def b1(c):

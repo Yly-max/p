@@ -48,7 +48,7 @@ func _ready() -> void:
 
 	var built: Dictionary = LevelBuilder.build(level_data, solids, entities)
 	world_size = built["world_size"]
-	background.configure(str(level_info["theme"]), world_size, level_index + 1)
+	background.configure(str(level_info["theme"]), world_size, level_index + 1, int(level_info.get("chapter", 0)))
 
 	var spawn_pos: Vector2 = built["spawn_position"]
 	if GameManager.has_checkpoint:

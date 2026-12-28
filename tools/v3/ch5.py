@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第五章 · 折跃：传送门与开关闸门，把空间和因果一起变成谜题。"""
-from common import L, auto_k, auto_k
+from common import L, auto_k
 
 
 def b1(c):
@@ -11,7 +11,7 @@ def b1(c):
     c.portal(8, 14, 21, 14)
     c.put(2, 14, "P"); c.put(35, 14, "G")
     c.add_c(6, 13); c.add_c(24, 13); c.add_c(31, 13)
-
+    auto_k(c)
 
 def b2(c):
     c.ground(0, 9)
@@ -71,7 +71,7 @@ def b7(c):
     c.ground(24, 30); c.ground(31, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
     c.add_c(5, 13); c.add_c(13, 7); c.add_c(21, 13)
-
+    auto_k(c)
 
 def b8(c):
     c.ground(0, 8)

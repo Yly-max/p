@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第六章 · 归途：全机关精炼收束，每一关都是一句关于「继续走」的话。"""
-from common import L, auto_k, auto_k
+from common import L, auto_k
 
 
 def b1(c):
@@ -33,7 +33,7 @@ def b3(c):
     c.ground(28, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
     c.add_c(6, 13); c.add_c(23, 13); c.add_c(32, 13)
-
+    auto_k(c)
 
 def b4(c):
     c.ground(0, 8); c.put(6, 14, "S")
@@ -44,7 +44,7 @@ def b4(c):
     c.ground(26, 31, 10); c.ground(32, 40)
     c.put(2, 14, "P"); c.put(38, 14, "G")
     c.add_c(9, 8); c.add_c(19, 11); c.add_c(28, 8)
-
+    auto_k(c)
 
 def b5(c):
     c.ground(0, 7)
@@ -55,7 +55,7 @@ def b5(c):
     c.ground(30, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
     c.add_c(10, 11); c.add_c(15, 9); c.add_c(27, 7)
-
+    auto_k(c)
 
 def b6(c):
     c.ground(0, 7)

@@ -91,3 +91,30 @@ static func unfold_curve(t: float) -> float:
 
 static func parallax_curve(t: float) -> float:
 	return eval_curve(Vector4(0.2, 0.8, 0.3, 1.0), t)
+
+
+# ---------------------------------------------------------------------------
+# 动效令牌扩展（遵循 emilkowalski/skills · emil-design-eng 的曲线与时长规范）
+# --ease-out: cubic-bezier(0.23, 1, 0.32, 1)；--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)
+# 原则：UI 反馈 100-160ms、常规过渡 150-250ms、绝不用 ease-in 入场、绝不用 scale(0) 出场。
+# ---------------------------------------------------------------------------
+const EMIL_OUT := Vector4(0.23, 1.0, 0.32, 1.0)
+const EMIL_INOUT := Vector4(0.77, 0.0, 0.175, 1.0)
+const IMPECCABLE_ARRIVE := Vector4(0.16, 1.0, 0.3, 1.0)
+
+const T_PRESS := 0.12
+const T_HOVER := 0.16
+const T_UI := 0.22
+const T_FOCAL := 0.45
+
+
+static func emil_out(t: float) -> float:
+	return eval_curve(EMIL_OUT, t)
+
+
+static func emil_inout(t: float) -> float:
+	return eval_curve(EMIL_INOUT, t)
+
+
+static func arrive_out(t: float) -> float:
+	return eval_curve(IMPECCABLE_ARRIVE, t)

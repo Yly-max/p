@@ -37,6 +37,15 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * 4.0)
+	# 信标扩散方环：每 1.8s 一圈向外扩散的细方框，远距也能注意到终点
+	var wave := fmod(_time, 1.8) / 1.8
+	var grow := wave * 18.0
+	var halo_col := Color(0.18, 0.77, 0.71, (1.0 - wave) * 0.52)
+	draw_rect(Rect2(-22 - grow, -58 - grow * 0.6, 44 + grow * 2.0, 58 + grow * 1.2), halo_col, false, 2.0)
+	# 门内上升的细小光点方块
+	for i in range(3):
+		var ry := -12.0 - fmod(_time * 24.0 + float(i) * 14.0, 32.0)
+		draw_rect(Rect2(-8.0 + float(i) * 6.0, ry, 3, 3), Color(1, 1, 1, 0.65))
 	# 地垫
 	draw_rect(Rect2(-24, -4, 48, 4), TEAL_DARK)
 	# 门框：两根竖矩形 + 一根横矩形

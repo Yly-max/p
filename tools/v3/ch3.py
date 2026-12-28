@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第三章 · 锋芒：尖刺与齿轮锯齿，把操作收窄到「刚好」二字。"""
-from common import L, auto_k, auto_k
+from common import L, auto_k
 
 
 def b1(c):
@@ -62,7 +62,7 @@ def b7(c):
     c.ground(19, 26); c.ground(27, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
     c.add_c(13, 10); c.add_c(23, 13); c.add_c(30, 13)
-
+    auto_k(c)
 
 def b8(c):
     c.ground(0, 10); c.ground(11, 14, 13)
