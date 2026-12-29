@@ -528,7 +528,7 @@ func _check_checkin_system() -> void:
 
 
 func _check_main_menu_v22() -> void:
-	print("== 10. 主菜单 v2.4 方核积木舱与纯图形 HUD ==")
+	print("== 10. 主菜单 v2.5 纸与方排版与极简 HUD ==")
 	const MainMenuScene = preload("res://scenes/MainMenu.tscn")
 	const BgScript = preload("res://scripts/level/Background.gd")
 	GameManager.set_language("zh_CN")
@@ -547,14 +547,14 @@ func _check_main_menu_v22() -> void:
 	_check(menu._checkin_button != null and menu._quit_button != null, "主菜单应有签到与退出按钮")
 	_check(not menu._checkin_button.disabled and menu._checkin_button.visible, "签到按钮应可见可用")
 
-	# 2) v2.4 方核积木舱布局：3x2 图标短签砖 + 60 格方阵 + 右侧深色方核
-	_check(absf(menu._continue_button.position.x - 78.0) < 1.0 and menu._continue_button.size.x == 476.0, "主继续按钮位于左栏起跑板位置（x=78, w=476）")
-	_check(menu._start_button.position.y == menu._checkin_button.position.y and menu._start_button.position.y == menu._daily_button.position.y, "第一行选关/签到/每日并列（3x2 图标砖）")
-	_check(menu._checkin_button.position.x > menu._start_button.position.x + 100.0 and menu._daily_button.position.x > menu._checkin_button.position.x + 100.0, "三列图标砖横向依次排开")
-	_check(menu._char_button.position.y > menu._start_button.position.y and menu._journal_button.position.y == menu._char_button.position.y, "第二行角色/寄语/说明整齐排列")
-	_check(menu._continue_button.position.x + menu._continue_button.size.x <= 570.0, "菜单列不侵占右侧方核装置展示区")
-	_check(menu._quit_button.position.y < 630.0 and menu._matrix != null and menu._matrix.level_index_at(Vector2(3, 3)) == 0, "退出小条克制，60 格方阵存在且首格对应第 1 关")
-	_check(menu._backdrop.show_hero and menu._backdrop.interactive_showcase, "背景启用方核主角互动与色票")
+	# 2) v2.5 纸与方排版：深墨主操作条 + 2x3 细线导航 + 一道 2px 进度线 + 右侧悬吊橙方
+	_check(absf(menu._continue_button.position.x - 92.0) < 1.0 and menu._continue_button.size.x == 476.0, "主继续条位于左栏（x=92, w=476）")
+	_check(menu._start_button.position.y == menu._checkin_button.position.y and menu._daily_button.position.y > menu._start_button.position.y, "2x3 细线导航行距整齐")
+	_check(menu._checkin_button.position.x == menu._char_button.position.x and menu._char_button.position.y == menu._daily_button.position.y, "两列细线导航对齐")
+	_check(menu._journal_button.position.y == menu._help_button.position.y and menu._help_button.position.y > menu._char_button.position.y, "第三行寄语/说明对齐")
+	_check(menu._continue_button.position.x + menu._continue_button.size.x <= 570.0 and menu._quit_button.position.y < 560.0, "左栏克制且退出低存在")
+	_check(menu._progress_track != null and menu._progress_fill != null and absf(menu._progress_track.size.y - 2.0) < 0.1, "60 格方阵改由 2px 进度细线取代")
+	_check(menu._backdrop.show_hero and menu._backdrop.interactive_showcase, "背景启用悬吊主角与右下角极小色点")
 
 	# HUD 纯图形化检查：关卡号不含长名称、收集文字隐藏、徽章用图标类型区分
 	var hud_scr = load("res://scripts/ui/HUD.gd")
@@ -618,7 +618,7 @@ func _check_main_menu_v22() -> void:
 	# 7) 四语言主菜单键与页脚版本齐全
 	for lang in ["zh_CN", "en", "ja", "ko"]:
 		GameManager.set_language(lang)
-		_check(I18n.t("mc_go_short") != "mc_go_short" and I18n.t("menu_footer").contains("v2.4.0"), "语言 %s 主菜单短签文案/页脚版本应正确" % lang)
+		_check(I18n.t("mc_go_short") != "mc_go_short" and I18n.t("menu_footer").contains("v2.5.0"), "语言 %s 主菜单短签文案/页脚版本应正确" % lang)
 	GameManager.set_language("zh_CN")
 	menu._refresh_progress()
 

@@ -1,5 +1,5 @@
 extends Control
-## 暂停菜单：暂停时由本节点（ALWAYS 处理模式）响应 Esc 继续。
+## 暂停菜单 v2.5「纸与方」：一张暖纸卡片 + 墨色标题与细线短签，无图标贴纸。
 
 signal resume_requested
 signal retry_requested
@@ -8,7 +8,6 @@ signal main_menu_requested
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const MenuCleanButton = preload("res://scripts/ui/MenuCleanButton.gd")
-const MenuIcons = preload("res://scripts/ui/MenuIcons.gd")
 
 var _level_label: Label
 var _continue_button: Button
@@ -27,7 +26,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	var dim := ColorRect.new()
-	dim.color = Color(0.07, 0.10, 0.14, 0.68)
+	dim.color = Color(0.16, 0.19, 0.23, 0.42)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,58 +36,50 @@ func _build() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var panel := UiKit.make_panel(UiKit.C_SLATE_DARK, UiKit.C_SLATE, 2, 30.0)
+	var panel := UiKit.make_panel(UiKit.C_BG.lightened(0.012), UiKit.C_ACCENT_PALE_2, 1, 36.0)
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	box.custom_minimum_size.x = 380.0
+	box.add_theme_constant_override("separation", 4)
+	box.custom_minimum_size.x = 360.0
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(box)
 
-	# 顶部纯图标行 + 关卡号，去掉英文眉标与底部按键提示长句
-	var head_row := HBoxContainer.new()
-	head_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	head_row.add_theme_constant_override("separation", 12)
-	head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(head_row)
-	var icon_c := Control.new()
-	icon_c.custom_minimum_size = Vector2(28, 28)
-	icon_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head_row.add_child(icon_c)
-	icon_c.draw.connect(func() -> void:
-		MenuIcons.draw_icon(icon_c, "pause", Vector2(14, 14), 26.0, UiKit.C_ORANGE)
-	)
-	_level_label = UiKit.make_label("", 24, UiKit.C_TEXT_LIGHT, true)
+	var title := UiKit.make_label(I18n.t("pause_title"), 32, UiKit.C_SLATE_DARK, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	_level_label = UiKit.make_label("", 13, UiKit.C_MUTED, true)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_level_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head_row.add_child(_level_label)
-	box.add_child(UiKit.make_spacer(Vector2(0, 4)))
+	box.add_child(_level_label)
+	box.add_child(UiKit.make_spacer(Vector2(0, 12)))
+	var rule := UiKit.make_rect(UiKit.C_ACCENT_PALE_2, Vector2(360, 1))
+	box.add_child(rule)
+	box.add_child(UiKit.make_spacer(Vector2(0, 8)))
 
-	_continue_button = _make_pbtn(I18n.t("mc_go_short"), "primary", "play")
+	_continue_button = _make_pbtn(I18n.t("mc_go_short"), "primary")
 	_continue_button.pressed.connect(_on_continue)
 	box.add_child(_continue_button)
 
-	_retry_button = _make_pbtn(I18n.t("mc_retry_short"), "normal", "restart")
+	_retry_button = _make_pbtn(I18n.t("mc_retry_short"), "normal")
 	_retry_button.pressed.connect(_on_retry)
 	box.add_child(_retry_button)
 
-	_select_button = _make_pbtn(I18n.t("mc_select_short"), "normal", "grid")
+	_select_button = _make_pbtn(I18n.t("mc_select_short"), "normal")
 	_select_button.pressed.connect(_on_select)
 	box.add_child(_select_button)
 
-	_menu_button = _make_pbtn(I18n.t("mc_menu_short"), "normal", "cube")
+	_menu_button = _make_pbtn(I18n.t("mc_menu_short"), "normal")
 	_menu_button.pressed.connect(_on_menu)
 	box.add_child(_menu_button)
 
 
-func _make_pbtn(txt: String, variant: String, icon: String) -> Button:
+func _make_pbtn(txt: String, variant: String) -> Button:
 	var b := MenuCleanButton.new()
 	b.text = txt
 	b.variant = variant
-	b.icon_kind = icon
-	b.font_size = 20
-	b.custom_minimum_size = Vector2(380, 54)
+	b.content_mode = "row" if variant == "primary" else "line"
+	b.font_size = 18
+	b.custom_minimum_size = Vector2(360, 50)
 	return b
 
 

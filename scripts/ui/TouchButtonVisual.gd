@@ -1,8 +1,7 @@
 extends Node2D
-## 触屏按键的矩形视觉：半透明深色/橙色方块 + 纯几何箭头图标（左/右/上），不写「左」「右」「跳」文字。
+## 触屏按键 v2.5：极细墨线方框 + 两笔细箭头，无厚底、无投影、无文字。
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
-const MenuIcons = preload("res://scripts/ui/MenuIcons.gd")
 
 var label_text := ""
 var icon_kind := "up"
@@ -31,29 +30,33 @@ func set_pressed_state(value: bool) -> void:
 	queue_redraw()
 
 
+func _stroke(x0: float, y0: float, x1: float, y1: float, col: Color) -> void:
+	var steps := int(maxf(absf(x1 - x0), absf(y1 - y0)) / 2.0) + 1
+	for i in range(steps):
+		var t := float(i) / maxf(1.0, float(steps - 1))
+		var px := int(round(lerpf(x0, x1, t)))
+		var py := int(round(lerpf(y0, y1, t)))
+		draw_rect(Rect2(px - 1, py - 1, 3, 3), col)
+
+
 func _draw() -> void:
 	var half := button_size * 0.5
-	var offset := Vector2(0.0, 3.0 if pressed_state else 0.0)
-	draw_set_transform(offset, 0.0, Vector2.ONE)
-
-	var bg: Color
-	var border: Color
-	var fg: Color
+	var ink := UiKit.C_SLATE_DARK
+	var accent := UiKit.C_ORANGE
+	var frame := Color(ink.r, ink.g, ink.b, 0.85 if pressed_state else 0.38)
 	if primary:
-		var acc := UiKit.C_ORANGE_PRESSED if pressed_state else UiKit.C_ORANGE
-		bg = Color(acc.r, acc.g, acc.b, 0.92 if pressed_state else 0.86)
-		border = UiKit.C_ORANGE_DARK
-		fg = UiKit.C_ACCENT_FG
-	else:
-		bg = Color(0.22, 0.30, 0.40, 0.86) if pressed_state else Color(0.13, 0.19, 0.26, 0.74)
-		border = UiKit.C_TEAL if pressed_state else Color(0.60, 0.72, 0.80, 0.55)
-		fg = UiKit.C_TEXT_LIGHT
+		frame = Color(accent.r, accent.g, accent.b, 0.9 if pressed_state else 0.55)
+	draw_rect(Rect2(-half.x, -half.y, button_size.x, button_size.y), Color(UiKit.C_CREAM.r, UiKit.C_CREAM.g, UiKit.C_CREAM.b, 0.24))
+	draw_rect(Rect2(-half.x, -half.y, button_size.x, button_size.y), frame, false, 1.0)
 
-	draw_rect(Rect2(-half.x, -half.y + 5.0, button_size.x, button_size.y), Color(0.05, 0.08, 0.12, 0.22))
-	draw_rect(Rect2(-half, button_size), bg)
-	draw_rect(Rect2(-half.x, -half.y, button_size.x, button_size.y), border, false, 2.0)
-	draw_rect(Rect2(-half.x + 3.0, -half.y + 3.0, button_size.x - 6.0, 3.0), Color(1, 1, 1, 0.14))
-
-	var isz := 46.0 if primary else 44.0
-	MenuIcons.draw_icon(self, icon_kind, Vector2.ZERO, isz, fg)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var col := accent if (primary or pressed_state) else ink
+	match icon_kind:
+		"left":
+			_stroke(8, -14, -8, 0, col)
+			_stroke(8, 14, -8, 0, col)
+		"right":
+			_stroke(-8, -14, 8, 0, col)
+			_stroke(-8, 14, 8, 0, col)
+		_:
+			_stroke(-14, 8, 0, -12, col)
+			_stroke(14, 8, 0, -12, col)

@@ -1,17 +1,13 @@
 extends Control
-## 关卡内图形化 HUD v2.4：不写「LEVEL」、关卡名与「0/3」长句，只保留必要数字与几何符号。
-## 左上：关卡号 + 到终点的进度细轨（带检查点刻度）；右上：3 枚收集方槽、计时胶囊、纯图标暂停键。
-## 检查点与开闸反馈改为顶部居中的纯图标徽章 + 扩散方环（旗标=存档，闸门=开闸），全程无文字弹窗。
+## 关卡内 HUD v2.5「纸与方」：没有任何深色块、胶囊与像素图标。
+## 墨色数字直接浮在关卡底色上；关卡号下方一道 2px 进度细线，收集品是三枚小方，事件反馈是一道短色线。
 
 signal pause_requested
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const PauseButton = preload("res://scripts/ui/PauseButton.gd")
-const MenuIcons = preload("res://scripts/ui/MenuIcons.gd")
 
-const CHIP_BG := Color(0.11, 0.16, 0.22, 0.88)
-const CHIP_BORDER := Color(0.55, 0.66, 0.76, 0.26)
-const BADGE_DUR := 1.45
+const BADGE_DUR := 1.25
 
 var _built := false
 var _total_collectibles := 3
@@ -48,28 +44,28 @@ func _ensure_built() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process(true)
 
-	_level_label = UiKit.make_label("1-01", 22, UiKit.C_TEXT_LIGHT, true)
+	_level_label = UiKit.make_label("1-01", 22, UiKit.C_SLATE_DARK, true)
 	add_child(_level_label)
 
-	_collected_label = UiKit.make_label("0 / 3", 18, UiKit.C_TEXT_LIGHT, true)
+	_collected_label = UiKit.make_label("0 / 3", 16, UiKit.C_SLATE_DARK)
 	_collected_label.visible = false
 	add_child(_collected_label)
 
-	_time_label = UiKit.make_label("00:00.00", 20, UiKit.C_TEXT_LIGHT, true)
+	_time_label = UiKit.make_label("00:00.00", 19, UiKit.C_SLATE_DARK, true)
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_time_label)
 
 	_streak_panel = Control.new()
 	_streak_panel.visible = false
 	_streak_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_streak_panel)
-	_streak_label = UiKit.make_label("", 18, UiKit.C_ACCENT_FG, true)
+	_streak_label = UiKit.make_label("", 14, UiKit.C_ORANGE_DARK, true)
+	_streak_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_streak_label.visible = false
 	add_child(_streak_label)
 
 	_pause_button = PauseButton.new()
 	_pause_button.name = "PauseButton"
-	_pause_button.position = Vector2(1188, 18)
-	_pause_button.size = Vector2(48, 48)
 	_pause_button.pressed.connect(_on_pause_pressed)
 	add_child(_pause_button)
 
@@ -77,38 +73,17 @@ func _ensure_built() -> void:
 	_layout_labels()
 
 
-func _chip_width_col() -> float:
-	return 16.0 + float(maxi(_total_collectibles, 1)) * 26.0
-
-
-func _timer_rect() -> Rect2:
-	var w := size.x if size.x > 10.0 else 1280.0
-	var px := w - 70.0
-	var tx := px - 10.0 - 150.0
-	return Rect2(tx, 18, 150, 48)
-
-
-func _col_rect() -> Rect2:
-	var tr := _timer_rect()
-	return Rect2(tr.position.x - 10.0 - _chip_width_col(), 18, _chip_width_col(), 48)
-
-
-func _streak_rect() -> Rect2:
-	var cr := _col_rect()
-	return Rect2(cr.position.x - 10.0 - 74.0, 18, 74, 48)
-
-
 func _layout_labels() -> void:
 	if not _built:
 		return
-	_level_label.position = Vector2(54, 28)
-	var tr := _timer_rect()
-	_time_label.position = Vector2(tr.position.x + 36, tr.position.y + 11)
-	var sr := _streak_rect()
-	_streak_label.position = Vector2(sr.position.x + 33, sr.position.y + 12)
-	if _pause_button != null:
-		var pw := size.x if size.x > 10.0 else 1280.0
-		_pause_button.position = Vector2(pw - 70.0, 18.0)
+	var w := size.x if size.x > 10.0 else 1280.0
+	_level_label.position = Vector2(26, 16)
+	_time_label.position = Vector2(w - 196, 20)
+	_time_label.size = Vector2(120, 30)
+	_streak_label.position = Vector2(w - 288, 24)
+	_streak_label.size = Vector2(68, 26)
+	_pause_button.position = Vector2(w - 62, 14)
+	_pause_button.size = Vector2(46, 46)
 
 
 func setup(_level_index: int, level_id: String, _level_name: String, total_collectibles: int) -> void:
@@ -176,7 +151,6 @@ func show_checkpoint() -> void:
 
 
 func show_switch() -> void:
-	# 开闸用独立的闸门图标徽章，不与检查点小旗混淆，也不弹文字框
 	_last_badge_kind = "switch"
 	_badge_kind = "switch"
 	_badge_t = 0.0
@@ -199,92 +173,54 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func _chip(rect: Rect2, accent_bottom: Color = Color(0, 0, 0, 0)) -> void:
-	draw_rect(rect, CHIP_BG)
-	draw_rect(rect, CHIP_BORDER, false, 1.0)
-	if accent_bottom.a > 0.0:
-		draw_rect(Rect2(rect.position.x, rect.end.y - 3.0, rect.size.x, 3.0), accent_bottom)
-
-
 func _draw() -> void:
 	if not _built:
 		return
-	# 1) 左上关卡号小片 + 进度细轨
-	_chip(Rect2(22, 18, 114, 48), UiKit.C_ORANGE)
-	draw_rect(Rect2(35, 36, 12, 12), UiKit.C_ORANGE_DARK)
-	draw_rect(Rect2(36, 35, 10, 10), UiKit.C_ORANGE)
+	var w := size.x if size.x > 10.0 else 1280.0
+	var ink := UiKit.C_SLATE_DARK
+	var ink_soft := Color(ink.r, ink.g, ink.b, 0.24)
 
-	var rail_x := 22.0
-	var rail_w := 112.0
-	var rail_y := 75.0
-	draw_rect(Rect2(rail_x, rail_y, rail_w, 4), Color(0.11, 0.16, 0.22, 0.36))
-	draw_rect(Rect2(rail_x, rail_y, rail_w * _ratio, 4), UiKit.C_ORANGE)
+	# 左上：关卡号 + 2px 进度细线（含检查点刻度与右端青色终点小方）
+	var rail_x := 26.0
+	var rail_w := 108.0
+	var rail_y := 54.0
+	draw_rect(Rect2(rail_x, rail_y, rail_w, 2.0), ink_soft)
+	draw_rect(Rect2(rail_x, rail_y, rail_w * _ratio, 2.0), UiKit.C_ORANGE)
 	if _checkpoint_reached:
-		var cx := rail_x + rail_w * clampf(_checkpoint_ratio, 0.0, 1.0)
-		draw_rect(Rect2(cx - 1.5, rail_y - 4.0, 3, 12), UiKit.C_TEAL)
-	var cursor_x := rail_x + (rail_w - 8.0) * _ratio
-	draw_rect(Rect2(cursor_x - 1, rail_y - 2, 10, 8), UiKit.C_SLATE_DARK)
-	draw_rect(Rect2(cursor_x, rail_y - 1, 8, 6), UiKit.C_ORANGE)
-	# 右端终点青色目标方标
-	draw_rect(Rect2(rail_x + rail_w - 2.0, rail_y - 4.0, 12, 12), UiKit.C_SLATE_DARK)
-	draw_rect(Rect2(rail_x + rail_w - 1.0, rail_y - 3.0, 10, 10), UiKit.C_TEAL)
+		var cp_x := rail_x + rail_w * clampf(_checkpoint_ratio, 0.0, 1.0)
+		draw_rect(Rect2(cp_x - 1.0, rail_y - 3.0, 2.0, 8.0), UiKit.C_TEAL)
+	draw_rect(Rect2(rail_x + rail_w - 1.0, rail_y - 2.0, 6.0, 6.0), UiKit.C_TEAL)
 
-	# 2) 右上收集方槽（0/3 文字隐藏，直接点亮方块）
-	var cr := _col_rect()
-	_chip(cr)
-	for i in range(maxi(_total_collectibles, 1)):
-		if i >= 6:
-			break
-		var pos := Vector2(cr.position.x + 14.0 + float(i) * 26.0, cr.position.y + 15.0)
+	# 右上：三枚小方直接表示收集进度（无 0/3 文字、无底片）
+	for i in range(mini(_total_collectibles, 6)):
+		var sx := w - 278.0 + float(i) * 18.0
+		var sy := 27.0
 		var pop: float = float(_col_pop[i]) if i < _col_pop.size() else 0.0
+		var extra := 4.0 * pop
+		var r := Rect2(sx - extra * 0.5, sy - extra * 0.5, 10.0 + extra, 10.0 + extra)
 		if i < _collected_now:
-			var extra := 5.0 * pop
-			var r := Rect2(pos.x - extra * 0.5, pos.y - extra * 0.5, 18.0 + extra, 18.0 + extra)
-			draw_rect(r, UiKit.C_YELLOW_DARK)
-			draw_rect(r.grow(-1.5), UiKit.C_YELLOW)
-			draw_rect(Rect2(r.position.x + 3, r.position.y + 3, 5, 5), UiKit.C_YELLOW_LIGHT)
+			draw_rect(r, UiKit.C_YELLOW)
+			draw_rect(r, Color(ink.r, ink.g, ink.b, 0.72), false, 1.0)
 		else:
-			draw_rect(Rect2(pos.x, pos.y, 18, 18), Color(0.05, 0.08, 0.12, 0.45))
-			draw_rect(Rect2(pos.x, pos.y, 18, 18), Color(1, 0.95, 0.86, 0.45), false, 1.5)
+			draw_rect(r, Color(ink.r, ink.g, ink.b, 0.24), false, 1.0)
 
-	# 3) 计时胶囊
-	var tr := _timer_rect()
-	_chip(tr)
-	MenuIcons.draw_icon(self, "clock", tr.position + Vector2(20, 24), 18.0, UiKit.C_ORANGE_LIGHT)
-
-	# 4) 连胜小片（仅 >0 时出现，只有闪电图标与 ×N）
-	if _streak_value > 0:
-		var sr := _streak_rect()
-		draw_rect(Rect2(sr.position.x, sr.position.y + 3.0, sr.size.x, sr.size.y), UiKit.C_ORANGE_DARK)
-		draw_rect(Rect2(sr.position.x, sr.position.y + _streak_pop * 2.0, sr.size.x, sr.size.y - 3.0), UiKit.C_ORANGE)
-		_streak_label.position.y = sr.position.y + 12.0 + _streak_pop * 2.0
-		MenuIcons.draw_icon(self, "bolt", sr.position + Vector2(19, 24 + _streak_pop * 2.0), 18.0, UiKit.C_ACCENT_FG)
-	elif _streak_label != null:
-		_streak_label.visible = false
-
-	# 5) 纯图标事件徽章（顶部居中，方环扩散）
+	# 事件反馈：顶部居中一道短色线 + 一枚极简图形（青=旗，橙=闸），无文字与面板
 	if _badge_t < BADGE_DUR and _badge_kind != "":
-		var fade_in := clampf(_badge_t / 0.14, 0.0, 1.0)
-		var fade_out := clampf((BADGE_DUR - _badge_t) / 0.35, 0.0, 1.0)
+		var fade_in := clampf(_badge_t / 0.16, 0.0, 1.0)
+		var fade_out := clampf((BADGE_DUR - _badge_t) / 0.40, 0.0, 1.0)
 		var a := minf(fade_in, fade_out)
-		var s := lerpf(0.72, 1.0, 1.0 - pow(1.0 - fade_in, 3.0))
-		var cx := size.x * 0.5
-		var cy := 48.0
+		var cx := w * 0.5
 		var accent: Color = UiKit.C_TEAL if _badge_kind == "checkpoint" else UiKit.C_ORANGE
-
-		for k in range(2):
-			var p := fmod(_badge_t * 1.1 + float(k) * 0.5, 1.0)
-			var rs := 58.0 + p * 54.0
-			draw_rect(Rect2(cx - rs * 0.5, cy - rs * 0.5, rs, rs), Color(accent.r, accent.g, accent.b, (1.0 - p) * 0.38 * a), false, 2.0)
-
-		var bw := 64.0 * s
-		var bh := 52.0 * s
-		var br := Rect2(cx - bw * 0.5, cy - bh * 0.5, bw, bh)
-		draw_rect(br, Color(0.11, 0.16, 0.22, 0.92 * a))
-		draw_rect(br, Color(accent.r, accent.g, accent.b, 0.95 * a), false, 2.0)
-		var isz := 28.0 * s
-		MenuIcons.draw_icon(self, "flag" if _badge_kind == "checkpoint" else "gate", Vector2(cx, cy - 2.0), isz, Color(UiKit.C_TEXT_LIGHT.r, UiKit.C_TEXT_LIGHT.g, UiKit.C_TEXT_LIGHT.b, a), Color(accent.r, accent.g, accent.b, a))
-		draw_rect(Rect2(cx - bw * 0.32, br.end.y - 6.0, bw * 0.64 * clampf(1.0 - _badge_t / BADGE_DUR, 0.0, 1.0), 2.5), Color(accent.r, accent.g, accent.b, a))
+		var col := Color(accent.r, accent.g, accent.b, 0.9 * a)
+		var half_len := 48.0 * (1.0 - pow(1.0 - fade_in, 3.0))
+		draw_rect(Rect2(cx - half_len, 31.0, half_len * 2.0, 2.0), col)
+		if _badge_kind == "checkpoint":
+			draw_rect(Rect2(cx - 1.0, 22.0, 2.0, 20.0), col)
+			draw_rect(Rect2(cx + 1.0, 22.0, 10.0, 7.0), col)
+		else:
+			draw_rect(Rect2(cx - 9.0, 22.0, 2.0, 20.0), col)
+			draw_rect(Rect2(cx + 7.0, 22.0, 2.0, 20.0), col)
+			draw_rect(Rect2(cx - 3.0, 26.0, 6.0, 2.0), col)
 
 
 func _on_pause_pressed() -> void:

@@ -28,12 +28,12 @@ func _run() -> void:
 	add_child(m)
 	Input.warp_mouse(Vector2(1180, 680))
 	await _frames(28)
-	await _shot("menu_v24_01_cn")
+	await _shot("menu_v25_01_cn")
 
 	# 悬停签到图标砖（展示内部微交互与右侧方核联动）
 	Input.warp_mouse(Vector2(316, 328))
 	await _frames(18)
-	await _shot("menu_v24_02_hover")
+	await _shot("menu_v25_02_hover")
 	m.queue_free()
 	await _frames(5)
 
@@ -44,7 +44,7 @@ func _run() -> void:
 	add_child(m2)
 	Input.warp_mouse(Vector2(1180, 680))
 	await _frames(28)
-	await _shot("menu_v24_03_sky_en")
+	await _shot("menu_v25_03_sky_en")
 	m2.queue_free()
 	await _frames(5)
 
@@ -69,10 +69,10 @@ func _run() -> void:
 	GameManager.touch_mode = "on"
 	lroot.touch_controls.set_active(true)
 	await _frames(10)
-	await _shot("hud_v24_badge_touch")
+	await _shot("hud_v25_badge_touch")
 	lroot._open_pause()
 	await _frames(8)
-	await _shot("pause_v24")
+	await _shot("pause_v25")
 	lroot._on_pause_resume()
 	lroot.queue_free()
 	GameManager.touch_mode = "auto"
@@ -86,7 +86,7 @@ func _run() -> void:
 	var sel = load("res://scenes/LevelSelect.tscn").instantiate()
 	get_tree().root.add_child(sel)
 	await _frames(36)
-	await _shot("level_select_v24")
+	await _shot("level_select_v25")
 	sel.queue_free()
 	await _frames(6)
 
