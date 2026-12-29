@@ -30,6 +30,8 @@ var collected_total := 3
 var collected_count := 0
 var level_finished := false
 var respawning := false
+var _start_x := 0.0
+var _goal_x := 1200.0
 var _respawn_timer: Timer
 var _level_loaded := false
 
@@ -51,6 +53,11 @@ func _ready() -> void:
 	background.configure(str(level_info["theme"]), world_size, level_index + 1, int(level_info.get("chapter", 0)))
 
 	var spawn_pos: Vector2 = built["spawn_position"]
+	_start_x = spawn_pos.x
+	if built.get("goal") != null:
+		_goal_x = (built["goal"] as Node2D).global_position.x
+	else:
+		_goal_x = maxf(_start_x + 200.0, world_size.x - 120.0)
 	if GameManager.has_checkpoint:
 		spawn_pos = GameManager.run_checkpoint
 
@@ -143,6 +150,8 @@ func _process(delta: float) -> void:
 	GameManager.run_elapsed += delta
 	if hud != null:
 		hud.set_time(GameManager.run_elapsed)
+		if player != null and hud.has_method("set_progress"):
+			hud.set_progress((player.global_position.x - _start_x) / maxf(1.0, _goal_x - _start_x))
 	if player != null and not player.dead and player.global_position.y > world_size.y + 70.0:
 		player.die()
 
@@ -256,7 +265,7 @@ func _open_pause() -> void:
 	if touch_controls != null:
 		touch_controls.set_active(false)
 	GameManager.set_paused(true)
-	pause_menu.open("%s  %s" % [str(level_info["id"]), I18n.level_name(level_index)])
+	pause_menu.open(I18n.t("daily_tag") if GameManager.daily_mode else str(level_info["id"]))
 
 
 func _on_pause_resume() -> void:

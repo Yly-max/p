@@ -528,7 +528,7 @@ func _check_checkin_system() -> void:
 
 
 func _check_main_menu_v22() -> void:
-	print("== 10. 主菜单 v2.3 干净原版+ 布局与克制动效 ==")
+	print("== 10. 主菜单 v2.4 方核积木舱与纯图形 HUD ==")
 	const MainMenuScene = preload("res://scenes/MainMenu.tscn")
 	const BgScript = preload("res://scripts/level/Background.gd")
 	GameManager.set_language("zh_CN")
@@ -547,13 +547,29 @@ func _check_main_menu_v22() -> void:
 	_check(menu._checkin_button != null and menu._quit_button != null, "主菜单应有签到与退出按钮")
 	_check(not menu._checkin_button.disabled and menu._checkin_button.visible, "签到按钮应可见可用")
 
-	# 2) 布局回到原版骨架但更紧凑：左栏舒适留白（x=116 不贴左边缘）、2x3 网格短而整齐、右半边留给方块主角展示
-	_check(absf(menu._continue_button.position.x - 116.0) < 1.0 and menu._continue_button.size.x == 420.0, "主继续按钮宽度应与原版主列一致（420px）")
-	_check(menu._start_button.position.y < menu._daily_button.position.y and menu._checkin_button.position.y == menu._start_button.position.y, "签到应在第一行右侧（2x3 网格）")
-	_check(menu._checkin_button.position.x > menu._start_button.position.x + 100.0, "签到与选关并列第一行，位置醒目不偏僻")
-	_check(menu._continue_button.position.x + menu._continue_button.size.x <= 540.0, "菜单列不侵占右侧方块主角展示区")
-	_check(menu._quit_button.position.y < 470.0 and menu._star_bar.position.y < 565.0, "菜单组纵向高度克制，不像 8 连按钮柱那样臃肿下拉")
-	_check(menu._backdrop.show_hero and menu._backdrop.show_precision and menu._backdrop.interactive_showcase, "背景保留原版主角并开启精密框与色票互动")
+	# 2) v2.4 方核积木舱布局：3x2 图标短签砖 + 60 格方阵 + 右侧深色方核
+	_check(absf(menu._continue_button.position.x - 78.0) < 1.0 and menu._continue_button.size.x == 476.0, "主继续按钮位于左栏起跑板位置（x=78, w=476）")
+	_check(menu._start_button.position.y == menu._checkin_button.position.y and menu._start_button.position.y == menu._daily_button.position.y, "第一行选关/签到/每日并列（3x2 图标砖）")
+	_check(menu._checkin_button.position.x > menu._start_button.position.x + 100.0 and menu._daily_button.position.x > menu._checkin_button.position.x + 100.0, "三列图标砖横向依次排开")
+	_check(menu._char_button.position.y > menu._start_button.position.y and menu._journal_button.position.y == menu._char_button.position.y, "第二行角色/寄语/说明整齐排列")
+	_check(menu._continue_button.position.x + menu._continue_button.size.x <= 570.0, "菜单列不侵占右侧方核装置展示区")
+	_check(menu._quit_button.position.y < 630.0 and menu._matrix != null and menu._matrix.level_index_at(Vector2(3, 3)) == 0, "退出小条克制，60 格方阵存在且首格对应第 1 关")
+	_check(menu._backdrop.show_hero and menu._backdrop.interactive_showcase, "背景启用方核主角互动与色票")
+
+	# HUD 纯图形化检查：关卡号不含长名称、收集文字隐藏、徽章用图标类型区分
+	var hud_scr = load("res://scripts/ui/HUD.gd")
+	var hud = hud_scr.new()
+	add_child(hud)
+	hud.setup(0, "1-01", "第一步", 3)
+	_check(hud._level_label.text == "1-01" and not hud._collected_label.visible, "HUD 只显示关卡编号且隐藏 0/3 文字标签")
+	hud.set_collected(2)
+	_check(hud._collected_now == 2, "HUD 收集方槽数量同步正确")
+	hud.show_switch()
+	_check(hud._last_badge_kind == "switch", "开关触发纯图标 switch 徽章")
+	hud.show_checkpoint()
+	_check(hud._last_badge_kind == "checkpoint" and hud._checkpoint_reached, "检查点触发 flag 图标徽章并点亮进度轨刻度")
+	hud.queue_free()
+	await get_tree().process_frame
 
 	# 3) 入场极轻（仅 0.2s 淡入，无位移与粒子喧闹），完成后完全清晰
 	_check(is_equal_approx(menu._content_root.modulate.a, 1.0) and menu._content_root.position == Vector2.ZERO, "菜单入场应快速完成且位置零偏移")
@@ -602,7 +618,7 @@ func _check_main_menu_v22() -> void:
 	# 7) 四语言主菜单键与页脚版本齐全
 	for lang in ["zh_CN", "en", "ja", "ko"]:
 		GameManager.set_language(lang)
-		_check(I18n.t("mc_swatch_hint") != "mc_swatch_hint" and I18n.t("menu_footer").contains("v2.3.0"), "语言 %s 主菜单新文案/页脚版本应正确" % lang)
+		_check(I18n.t("mc_go_short") != "mc_go_short" and I18n.t("menu_footer").contains("v2.4.0"), "语言 %s 主菜单短签文案/页脚版本应正确" % lang)
 	GameManager.set_language("zh_CN")
 	menu._refresh_progress()
 

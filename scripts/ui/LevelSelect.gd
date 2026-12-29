@@ -4,6 +4,7 @@ extends Control
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
+const MenuIcons = preload("res://scripts/ui/MenuIcons.gd")
 const Motion = preload("res://scripts/ui/LucianMotion.gd")
 
 ## Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
@@ -65,8 +66,7 @@ func _build_header() -> void:
 	title_box.add_theme_constant_override("separation", -2)
 	title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(title_box)
-	title_box.add_child(UiKit.make_label(I18n.t("select_eyebrow"), 15, UiKit.C_ORANGE_DARK, true))
-	title_box.add_child(UiKit.make_label(I18n.t("select_title"), 42, UiKit.C_SLATE, true))
+	title_box.add_child(UiKit.make_label(I18n.t("select_title"), 38, UiKit.C_SLATE, true))
 	_chapter_hint = UiKit.make_label("", 16, UiKit.C_MUTED, true)
 	title_box.add_child(_chapter_hint)
 
@@ -93,10 +93,10 @@ func _build_header() -> void:
 	sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	progress_row.add_child(sep)
 	progress_row.add_child(_collected_label)
-	_unlocked_label.text = I18n.t("select_unlocked") % [GameManager.unlocked, Catalog.LEVELS.size()]
-	_collected_label.text = "★ %d / %d" % [GameManager.get_total_stars(), Catalog.LEVELS.size() * 3]
+	_unlocked_label.text = "%d/%d" % [GameManager.unlocked, Catalog.LEVELS.size()]
+	_collected_label.text = "★ %d" % GameManager.get_total_stars()
 
-	var back_button := UiKit.make_button(I18n.t("select_back"), false, 180.0, 40.0, 17)
+	var back_button := UiKit.make_button("←  " + I18n.t("mc_back_short"), false, 140.0, 40.0, 16)
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	back_button.pressed.connect(_on_back_pressed)
 	right_box.add_child(back_button)
@@ -166,7 +166,8 @@ func _set_chapter(chapter_index: int, focus_card: bool = true) -> void:
 	_chapter = clampi(chapter_index, 0, Catalog.chapter_count() - 1)
 	_refresh_tabs()
 	call_deferred("_move_slider", true)
-	_chapter_hint.text = "%s  ·  %s" % [I18n.chapter_title(_chapter), I18n.chapter_subtitle(_chapter)]
+	_chapter_hint.text = I18n.chapter_title(_chapter)
+	_chapter_hint.tooltip_text = I18n.chapter_subtitle(_chapter)
 
 	for child in _grid.get_children():
 		_grid.remove_child(child)
@@ -267,80 +268,76 @@ func _make_card(index: int, info: Dictionary) -> Button:
 		card.add_theme_stylebox_override("normal", UiKit.make_style_box(Color("#E6DBCB"), Color("#CBBBA5"), 2, 0.0, 0.0))
 		card.add_theme_stylebox_override("disabled", UiKit.make_style_box(Color("#E6DBCB"), Color("#CBBBA5"), 2, 0.0, 0.0))
 
-	var col_id := UiKit.C_ORANGE if unlocked else Color("#A99B8A")
-	var col_name := UiKit.C_TEXT_LIGHT if unlocked else Color("#8A7D6E")
-	var col_tag := Color("#B9C6D6") if unlocked else Color("#9A8D7D")
-	var col_info := Color("#D7E1EC") if unlocked else Color("#9A8D7D")
+	card.tooltip_text = "%s  %s\n%s" % [str(info["id"]), I18n.level_name(index), I18n.level_tagline(index)]
 
+	if not unlocked:
+		# 锁定卡只画一枚居中小锁，不写任何说明文字
+		var lock_host := Control.new()
+		lock_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lock_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(lock_host)
+		lock_host.draw.connect(func() -> void:
+			MenuIcons.draw_icon(lock_host, "lock", lock_host.size * 0.5, 30.0, Color("#B7A894"), Color("#E6DBCB"))
+		)
+		card.pressed.connect(_on_card_pressed.bind(index))
+		return card
+
+	# 已解锁卡：大编号 + 3 枚星块 + 时间数字/小箭头，去掉两行关卡描述与「最佳/本关寄语」字样
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", 13)
-	margin.add_theme_constant_override("margin_right", 13)
-	margin.add_theme_constant_override("margin_top", 9)
-	margin.add_theme_constant_override("margin_bottom", 9)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	card.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 3)
+	box.add_theme_constant_override("separation", 8)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(box)
 
 	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 7)
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(top_row)
-	top_row.add_child(UiKit.make_label(str(info["id"]), 19, col_id, true))
-	var name_label := UiKit.make_label(I18n.level_name(index), 18, col_name, true)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.clip_text = true
-	top_row.add_child(name_label)
-
-	var star_row := HBoxContainer.new()
-	star_row.add_theme_constant_override("separation", 4)
-	star_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(star_row)
-	for j in range(3):
-		var sc: Color
-		if not unlocked:
-			sc = Color("#C5B7A5")
-		elif j < got_stars:
-			sc = UiKit.C_YELLOW
-		else:
-			sc = Color("#566B83")
-		var star := UiKit.make_rect(sc, Vector2(12, 12))
-		star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		star_row.add_child(star)
+	top_row.add_child(UiKit.make_label(str(info["id"]), 26, UiKit.C_ORANGE_LIGHT if completed else UiKit.C_ORANGE, true))
+	var sp := UiKit.make_spacer(Vector2.ZERO)
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(sp)
 	if completed:
-		var wm := UiKit.make_label(I18n.t("result_whisper"), 11, UiKit.C_TEAL_LIGHT, true)
-		wm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		star_row.add_child(wm)
+		var note_g := Control.new()
+		note_g.custom_minimum_size = Vector2(18, 18)
+		note_g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		note_g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top_row.add_child(note_g)
+		note_g.draw.connect(func() -> void:
+			MenuIcons.draw_icon(note_g, "note", Vector2(9, 9), 15.0, UiKit.C_TEAL_LIGHT)
+		)
 
-	var tag := UiKit.make_label(I18n.level_tagline(index), 12, col_tag)
-	tag.clip_text = true
-	tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tag.custom_minimum_size.y = 32
-	box.add_child(tag)
+	var mid_row := HBoxContainer.new()
+	mid_row.add_theme_constant_override("separation", 6)
+	mid_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(mid_row)
+	for j in range(3):
+		var sc: Color = UiKit.C_YELLOW if j < got_stars else Color("#435268")
+		mid_row.add_child(UiKit.make_rect(sc, Vector2(14, 14)))
 
 	var bottom_row := HBoxContainer.new()
-	bottom_row.add_theme_constant_override("separation", 5)
 	bottom_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(bottom_row)
-	var bottom_spacer := UiKit.make_spacer(Vector2(0, 0))
-	bottom_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom_row.add_child(bottom_spacer)
-	var best_text := ""
 	if completed:
-		best_text = I18n.t("select_best_fmt") % GameManager.format_time(best_time)
-	elif unlocked:
-		best_text = I18n.t("select_not_cleared")
+		bottom_row.add_child(UiKit.make_label(GameManager.format_time(best_time), 16, UiKit.C_TEXT_LIGHT, true))
 	else:
-		best_text = I18n.t("select_locked_hint")
-	bottom_row.add_child(UiKit.make_label(best_text, 12, col_info))
+		# 未通关：只画一枚橙色前进箭头，提示可直接出发
+		var arr_g := Control.new()
+		arr_g.custom_minimum_size = Vector2(24, 20)
+		arr_g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bottom_row.add_child(arr_g)
+		arr_g.draw.connect(func() -> void:
+			MenuIcons.draw_icon(arr_g, "right", Vector2(12, 10), 20.0, UiKit.C_ORANGE_LIGHT)
+		)
 
-	if unlocked:
-		card.pressed.connect(_on_card_pressed.bind(index))
+	card.pressed.connect(_on_card_pressed.bind(index))
 	return card
 
 

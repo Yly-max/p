@@ -18,7 +18,7 @@ var _strings: Dictionary = {
 	"zh_CN": {
 		"app_label": "矩形几何平台跳跃", "app_tagline": "翻滚、跳跃，抵达青色终点。",
 		"menu_start": "开始游戏", "menu_help": "操作说明", "menu_quit": "退出游戏",
-		"menu_footer": "v2.3.0  /  Godot 4.7.2  /  PC & Android",
+		"menu_footer": "v2.4.0",
 		"menu_progress": "已解锁 %d / %d 关  ·  已收集 %d / %d 枚",
 		"menu_language": "语言",
 		"help_title": "操作说明", "help_operation": "操作", "help_keyboard": "键盘", "help_touch": "触屏",
@@ -67,7 +67,7 @@ var _strings: Dictionary = {
 	"en": {
 		"app_label": "Rectangle platformer", "app_tagline": "Roll, jump, and reach the cyan goal.",
 		"menu_start": "Start Game", "menu_help": "Controls", "menu_quit": "Quit",
-		"menu_footer": "v2.3.0  /  Godot 4.7.2  /  PC & Android",
+		"menu_footer": "v2.4.0",
 		"menu_progress": "Unlocked %d / %d  ·  Collected %d / %d",
 		"menu_language": "Language",
 		"help_title": "Controls", "help_operation": "Action", "help_keyboard": "Keyboard", "help_touch": "Touch",
@@ -116,7 +116,7 @@ var _strings: Dictionary = {
 	"ja": {
 		"app_label": "矩形アクション", "app_tagline": "転がって跳んで、青いゴールへ。",
 		"menu_start": "ゲーム開始", "menu_help": "操作説明", "menu_quit": "終了",
-		"menu_footer": "v2.3.0  /  Godot 4.7.2  /  PC & Android",
+		"menu_footer": "v2.4.0",
 		"menu_progress": "解放 %d / %d  ·  收集 %d / %d",
 		"menu_language": "言語",
 		"help_title": "操作説明", "help_operation": "操作", "help_keyboard": "キーボード", "help_touch": "タッチ",
@@ -165,7 +165,7 @@ var _strings: Dictionary = {
 	"ko": {
 		"app_label": "사각형 플랫폼", "app_tagline": "굴리고 점프해서 청록색 결승점으로!",
 		"menu_start": "게임 시작", "menu_help": "조작 설명", "menu_quit": "종료",
-		"menu_footer": "v2.3.0  /  Godot 4.7.2  /  PC & Android",
+		"menu_footer": "v2.4.0",
 		"menu_progress": "잠금 해제 %d / %d  ·  수집 %d / %d",
 		"menu_language": "언어",
 		"help_title": "조작 설명", "help_operation": "동작", "help_keyboard": "키보드", "help_touch": "터치",
@@ -665,6 +665,9 @@ const MENU_HERO_TEXT := {
 		"mc_toast_muted": "声音已静音",
 		"mc_toast_unmuted": "声音已开启",
 		"hud_gate_opened": "闸门已开启",
+		"mc_go_short": "继续", "mc_select_short": "选关", "mc_ci_short": "签到", "mc_daily_short": "每日",
+		"mc_char_short": "角色", "mc_journal_short": "寄语", "mc_help_short": "说明", "mc_quit_short": "退出",
+		"mc_retry_short": "重开", "mc_menu_short": "主页", "mc_back_short": "返回",
 	},
 	"en": {
 		"mc_swatch_hint": "Tap a swatch to change theme",
@@ -677,6 +680,9 @@ const MENU_HERO_TEXT := {
 		"mc_toast_muted": "Muted",
 		"mc_toast_unmuted": "Sound on",
 		"hud_gate_opened": "Gate opened",
+		"mc_go_short": "Play", "mc_select_short": "Levels", "mc_ci_short": "Check-in", "mc_daily_short": "Daily",
+		"mc_char_short": "Hero", "mc_journal_short": "Notes", "mc_help_short": "Help", "mc_quit_short": "Quit",
+		"mc_retry_short": "Retry", "mc_menu_short": "Menu", "mc_back_short": "Back",
 	},
 	"ja": {
 		"mc_swatch_hint": "色票をタップして色を変更",
@@ -689,6 +695,9 @@ const MENU_HERO_TEXT := {
 		"mc_toast_muted": "ミュート中",
 		"mc_toast_unmuted": "サウンドオン",
 		"hud_gate_opened": "ゲート開放",
+		"mc_go_short": "続ける", "mc_select_short": "選ぶ", "mc_ci_short": "出席", "mc_daily_short": "毎日",
+		"mc_char_short": "キャラ", "mc_journal_short": "手帳", "mc_help_short": "操作", "mc_quit_short": "終了",
+		"mc_retry_short": "再挑戦", "mc_menu_short": "戻る", "mc_back_short": "戻る",
 	},
 	"ko": {
 		"mc_swatch_hint": "색상 견본을 눌러 테마 변경",
@@ -701,5 +710,8 @@ const MENU_HERO_TEXT := {
 		"mc_toast_muted": "음소거됨",
 		"mc_toast_unmuted": "소리 켜짐",
 		"hud_gate_opened": "문 열림",
+		"mc_go_short": "계속", "mc_select_short": "스테이지", "mc_ci_short": "출석", "mc_daily_short": "매일",
+		"mc_char_short": "캐릭터", "mc_journal_short": "기록", "mc_help_short": "조작", "mc_quit_short": "종료",
+		"mc_retry_short": "재도전", "mc_menu_short": "메뉴", "mc_back_short": "뒤로",
 	},
 }

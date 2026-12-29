@@ -7,6 +7,8 @@ signal level_select_requested
 signal main_menu_requested
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
+const MenuCleanButton = preload("res://scripts/ui/MenuCleanButton.gd")
+const MenuIcons = preload("res://scripts/ui/MenuIcons.gd")
 
 var _level_label: Label
 var _continue_button: Button
@@ -35,46 +37,59 @@ func _build() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var panel := UiKit.make_panel(UiKit.C_SLATE, UiKit.C_SLATE_LIGHT, 3, 36.0)
+	var panel := UiKit.make_panel(UiKit.C_SLATE_DARK, UiKit.C_SLATE, 2, 30.0)
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	box.custom_minimum_size.x = 460.0
+	box.add_theme_constant_override("separation", 10)
+	box.custom_minimum_size.x = 380.0
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(box)
 
-	var eyebrow := UiKit.make_label(I18n.t("pause_eyebrow"), 14, UiKit.C_ORANGE_LIGHT, true)
-	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(eyebrow)
-	var title := UiKit.make_label(I18n.t("pause_title"), 42, UiKit.C_TEXT_LIGHT, true)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	_level_label = UiKit.make_label("", 18, UiKit.C_ORANGE_LIGHT)
+	# 顶部纯图标行 + 关卡号，去掉英文眉标与底部按键提示长句
+	var head_row := HBoxContainer.new()
+	head_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	head_row.add_theme_constant_override("separation", 12)
+	head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(head_row)
+	var icon_c := Control.new()
+	icon_c.custom_minimum_size = Vector2(28, 28)
+	icon_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head_row.add_child(icon_c)
+	icon_c.draw.connect(func() -> void:
+		MenuIcons.draw_icon(icon_c, "pause", Vector2(14, 14), 26.0, UiKit.C_ORANGE)
+	)
+	_level_label = UiKit.make_label("", 24, UiKit.C_TEXT_LIGHT, true)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_level_label)
-	box.add_child(UiKit.make_spacer(Vector2(0, 10)))
+	_level_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head_row.add_child(_level_label)
+	box.add_child(UiKit.make_spacer(Vector2(0, 4)))
 
-	_continue_button = UiKit.make_button(I18n.t("pause_resume"), true, 460.0, 56.0, 22)
+	_continue_button = _make_pbtn(I18n.t("mc_go_short"), "primary", "play")
 	_continue_button.pressed.connect(_on_continue)
 	box.add_child(_continue_button)
 
-	_retry_button = UiKit.make_button(I18n.t("pause_retry"), false, 460.0, 54.0, 21)
+	_retry_button = _make_pbtn(I18n.t("mc_retry_short"), "normal", "restart")
 	_retry_button.pressed.connect(_on_retry)
 	box.add_child(_retry_button)
 
-	_select_button = UiKit.make_button(I18n.t("pause_select"), false, 460.0, 54.0, 21)
+	_select_button = _make_pbtn(I18n.t("mc_select_short"), "normal", "grid")
 	_select_button.pressed.connect(_on_select)
 	box.add_child(_select_button)
 
-	_menu_button = UiKit.make_button(I18n.t("pause_main"), false, 460.0, 54.0, 21)
+	_menu_button = _make_pbtn(I18n.t("mc_menu_short"), "normal", "cube")
 	_menu_button.pressed.connect(_on_menu)
 	box.add_child(_menu_button)
 
-	box.add_child(UiKit.make_spacer(Vector2(0, 4)))
-	var hint := UiKit.make_label(I18n.t("pause_hint"), 15, Color("#9FB0C3"))
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(hint)
+
+func _make_pbtn(txt: String, variant: String, icon: String) -> Button:
+	var b := MenuCleanButton.new()
+	b.text = txt
+	b.variant = variant
+	b.icon_kind = icon
+	b.font_size = 20
+	b.custom_minimum_size = Vector2(380, 54)
+	return b
 
 
 func open(level_title: String) -> void:

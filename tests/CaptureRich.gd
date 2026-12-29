@@ -26,14 +26,14 @@ func _run() -> void:
 
 	var m = MainMenuScene.instantiate()
 	add_child(m)
-	get_tree().current_scene = m
+	Input.warp_mouse(Vector2(1180, 680))
 	await _frames(28)
-	await _shot("menu_v23_01_cn")
+	await _shot("menu_v24_01_cn")
 
-	# 悬停签到按钮（展示左侧色条生长微交互）
-	Input.warp_mouse(Vector2(430, 330))
-	await _frames(16)
-	await _shot("menu_v23_02_hover")
+	# 悬停签到图标砖（展示内部微交互与右侧方核联动）
+	Input.warp_mouse(Vector2(316, 328))
+	await _frames(18)
+	await _shot("menu_v24_02_hover")
 	m.queue_free()
 	await _frames(5)
 
@@ -42,10 +42,9 @@ func _run() -> void:
 	GameManager.set_language("en")
 	var m2 = MainMenuScene.instantiate()
 	add_child(m2)
-	get_tree().current_scene = m2
-	Input.warp_mouse(Vector2(640, 260))
+	Input.warp_mouse(Vector2(1180, 680))
 	await _frames(28)
-	await _shot("menu_v23_03_sky_en")
+	await _shot("menu_v24_03_sky_en")
 	m2.queue_free()
 	await _frames(5)
 
@@ -55,10 +54,41 @@ func _run() -> void:
 	GameManager.daily_path = ""
 	GameManager.has_checkpoint = false
 
-	# 关卡 3-03（第二章? L23 = 第三章锋芒 index 22）：展示锋芒章节的锯齿几何天际风貌 + 主角腾空中运动拖影
+	# 关卡 3-03：锋芒章节锯齿天际 + 纯图形 HUD + 主角腾空拖影
 	await _capture_level_action(22, "rich_level_ch3_saw", true)
-	# 关卡 5-01（L41 index 40，第五章折跃）：传送门折线天际风貌 + 终点信标方环特写
+
+	# 纯图标检查点徽章 + 纯箭头触屏键 + 暂停面板取景
+	GameManager.current_level_index = 40
+	GameManager.has_checkpoint = false
+	var lroot = LevelRootScene.instantiate()
+	get_tree().root.add_child(lroot)
+	await _frames(10)
+	lroot.hud.set_collected(2)
+	lroot.hud.set_progress(0.58)
+	lroot.hud.show_checkpoint()
+	GameManager.touch_mode = "on"
+	lroot.touch_controls.set_active(true)
+	await _frames(10)
+	await _shot("hud_v24_badge_touch")
+	lroot._open_pause()
+	await _frames(8)
+	await _shot("pause_v24")
+	lroot._on_pause_resume()
+	lroot.queue_free()
+	GameManager.touch_mode = "auto"
+	await _frames(6)
+
+	# 关卡 5-01：传送门折线天际风貌 + 终点信标方环特写
 	await _capture_level_action(40, "rich_level_ch5_portal_goal", false)
+
+	# 选关界面低文字卡片取景
+	GameManager.unlocked = maxi(GameManager.unlocked, 19)
+	var sel = load("res://scenes/LevelSelect.tscn").instantiate()
+	get_tree().root.add_child(sel)
+	await _frames(36)
+	await _shot("level_select_v24")
+	sel.queue_free()
+	await _frames(6)
 
 	print("RICH CAPTURE DONE")
 	get_tree().quit(0)

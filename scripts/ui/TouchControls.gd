@@ -31,15 +31,15 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	_btn_left = _make_button("BtnLeft", "move_left", I18n.t("touch_left"), false, MOVE_VISUAL, MOVE_HIT, true)
-	_btn_right = _make_button("BtnRight", "move_right", I18n.t("touch_right"), false, MOVE_VISUAL, MOVE_HIT, true)
-	_btn_jump = _make_button("BtnJump", "jump", I18n.t("touch_jump"), true, JUMP_VISUAL, JUMP_HIT, false)
+	_btn_left = _make_button("BtnLeft", "move_left", I18n.t("touch_left"), false, MOVE_VISUAL, MOVE_HIT, true, "left")
+	_btn_right = _make_button("BtnRight", "move_right", I18n.t("touch_right"), false, MOVE_VISUAL, MOVE_HIT, true, "right")
+	_btn_jump = _make_button("BtnJump", "jump", I18n.t("touch_jump"), true, JUMP_VISUAL, JUMP_HIT, false, "up")
 	_vis_left = _btn_left.get_meta("visual")
 	_vis_right = _btn_right.get_meta("visual")
 	_vis_jump = _btn_jump.get_meta("visual")
 
 
-func _make_button(node_name: String, action: String, text: String, primary: bool, visual_size: Vector2, hit_size: Vector2, passby: bool) -> TouchScreenButton:
+func _make_button(node_name: String, action: String, text: String, primary: bool, visual_size: Vector2, hit_size: Vector2, passby: bool, p_icon: String = "") -> TouchScreenButton:
 	var btn := TouchScreenButton.new()
 	btn.name = node_name
 	btn.action = StringName(action)
@@ -53,6 +53,8 @@ func _make_button(node_name: String, action: String, text: String, primary: bool
 
 	var vis: Node2D = TouchButtonVisual.new()
 	vis.call("configure", text, primary, visual_size)
+	if p_icon != "":
+		vis.set("icon_kind", p_icon)
 	btn.add_child(vis)
 	btn.set_meta("visual", vis)
 	add_child(btn)

@@ -9,17 +9,17 @@
 - 语言：简体中文 / English / 日本語 / 한국어（含寄语与章节尾语）
 - 美术：零外部图片，主角、机关、地形、背景、界面全部由矩形绘制/拼成
 
-![主菜单](screenshots/01_main_menu.png)
+![主菜单](screenshots/menu_v24_01_cn.png)
 ![角色选择](screenshots/01c_character_orange.png)
 
 ## 下载与发行
 
 仓库：<https://github.com/Yly-max/p>　·　发行版：<https://github.com/Yly-max/p/releases>
 
-| 平台 | 直接下载（v2.3.0） |
+| 平台 | 直接下载（v2.4.0） |
 | --- | --- |
-| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.3.0/OrangeRoll.exe) |
-| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.3.0/OrangeRoll.apk) |
+| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.4.0/OrangeRoll.exe) |
+| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.4.0/OrangeRoll.apk) |
 | 源码（Git） | `git clone https://github.com/Yly-max/p.git` |
 
 构建产物不纳入 Git 仓库，统一以 GitHub Release 附件形式发行；`build/Web/` 可从源码按下方导出命令重新生成。
@@ -51,10 +51,10 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 7. **继续游戏**：主菜单首按钮直接显示下一关编号与名称，一键回到上次进度。
 8. **Godot 原生能力**：Tween 动效、程序化合成音效与 BGM（`AudioManager` 随章节切换舒缓/主旋律）、相机震屏、矩形粒子、ConfigFile 存档、Time 日期系统、InputMap 键盘/手柄/触屏重绑定、动态主题色。
 9. **每日签到（v2.1 新增）**：累计签到天数永不清零；断签不丢累计奖励，可使用里程碑赠送的「补签卡」补最近 3 天漏签。每天签到可得一句「今日赠语」，累计 1 / 3 / 7 / 14 / 21 / 30 天解锁 6 枚限定徽章、补签卡与 4 款限定角色配色（琥珀铜 / 极光碧 / 星云洋红 / 星轨青柠），所有奖励写入 `user://save.cfg`。
-10. **中途检查点与关卡打磨（v2.2–v2.3）**：在后半程 **21 个多机关/长关卡**的安全地面增设检查点旗 `K`（自动避开锯齿与平台轨迹，全部通过真实死亡重生→静置→通关验证）。修正 3 处贴头锯齿与 1 处宝石压轨道陷阱；踩下开关开闸时 HUD 明确提示「闸门已开启」，不再与「检查点已记录」混淆。
-11. **主菜单「原版骨架 · 精密仪器感」（v2.3 回归简洁）**：保留原版奶油主题色、右侧轻跳方块与左上干净标题，不放大场面、不放大动画（仅 0.2s 极轻淡入）。菜单组采用 2×3 紧凑网格（签到在第一行右侧醒目位置，带未签黄点），配合细线同心方框校准环、四角括号与可一键换色的色票；按钮遵循大厂动效规范（120–160ms 强 ease-out、外框不动只动内部标记）。
+10. **中途检查点与关卡打磨（v2.2–v2.3）**：在后半程 **21 个多机关/长关卡**的安全地面增设检查点旗 `K`（自动避开锯齿与平台轨迹，全部通过真实死亡重生→静置→通关验证）。修正 3 处贴头锯齿与 1 处宝石压轨道陷阱；踩下开关开闸时 HUD 弹出独立闸门图标徽章，与检查点小旗徽章区分（v2.4 起均为零文字图形反馈）。
+11. **「方核 · Square Core」图形化界面（v2.4 新颖低文字改版）**：主菜单去掉眉标、副标题、说明句与长页脚，右侧改为深色方核装置（慢速错位方框光圈、沿方形轨道绕行的小方块、磁悬浮主角与发光底座，点击主角仍会翻转小跳），左侧是大号起跑板（带下一关深墨铭牌）、3×2「几何图标 + 2 字短签」按键砖与可点击直达关卡的 **60 格章节方阵**（橙色深浅编码星级），底部 8 枚机械键帽色票一键换主题色。闯关 HUD、暂停面板、触屏键与选关卡同步去文字化：HUD 只留关卡号、到终点进度细轨、3 枚收集方槽、计时胶囊与纯图标徽章反馈；选关卡只显示编号、星块、最佳时间与锁图标。
 12. **关卡视觉丰富（v2.3 新增）**：6 个章节各有专属远景几何风貌（阶梯方框、弹力方环、锋芒锯齿线、流转冰晶菱形、折跃门框折线、归途星芒坐标）与带窗格镂空的几何建筑群、柔和天光光束；主角增加高速运动方块拖影，终点门增加雷达扩散方环与上升光点。全部为纯视觉增强，零物理改动。
-13. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 移植并保留 `#002` 按钮弹性、`#039` 选关滑动指示与交错入场、`#372` 进度条（主菜单星数条与结算）、`#379` 生长火苗连签、`#386` 徽章解锁与翻面（签到徽章与结算星级）、`#093` 庆祝彩带、`#435` 弹簧 Toast（主菜单提示与 HUD）；保留矩形几何造型与动态主题色，源码与说明均标注 MIT License。
+13. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 移植并保留 `#002` 按钮弹性、`#039` 选关滑动指示与交错入场、`#372` 进度条（结算）、`#379` 生长火苗连签、`#386` 徽章解锁与翻面（签到徽章与结算星级）、`#093` 庆祝彩带、`#435` 弹簧 Toast（主菜单提示）；保留矩形几何造型与动态主题色，源码与说明均标注 MIT License。
 
 ![结算与寄语](screenshots/05_result.png)
 ![寄语册](screenshots/07_journal.png)
@@ -70,7 +70,7 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 | 第五章 · 折跃 | 传送门与开关闸门，空间与因果谜题 | 门之彼端、上层密室、开关、双闸一门、折跃毕业 |
 | 第六章 · 归途 | 全机关精炼综合与收束 | 回望、双线、时差、静默、抵达 |
 
-![选关](screenshots/03_level_select.png)
+![选关](screenshots/level_select_v24.png)
 ![第三章选关](screenshots/03_level_select_ch3.png)
 ![终章选关](screenshots/03_level_select_ch6.png)
 
@@ -179,7 +179,7 @@ python "D:/Godot/p/tests/level_solver.py"
 ```
 
 - Windows：`build/OrangeRoll.exe`，单文件，双击即可运行。
-- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.3.0（versionCode 7），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
+- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.4.0（versionCode 8），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
 - Web：`build/Web/`（`index.html` + `.wasm` + `.pck` 等）。
 
 ## 已知边界
