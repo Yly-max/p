@@ -20,6 +20,7 @@
 | --- | --- |
 | Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.4.0/OrangeRoll.exe) |
 | Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.4.0/OrangeRoll.apk) |
+| Web 网页版压缩包 | [OrangeRoll-Web.zip](https://github.com/Yly-max/p/releases/download/v2.4.0/OrangeRoll-Web.zip) |
 | 源码（Git） | `git clone https://github.com/Yly-max/p.git` |
 
 构建产物不纳入 Git 仓库，统一以 GitHub Release 附件形式发行；`build/Web/` 可从源码按下方导出命令重新生成。
