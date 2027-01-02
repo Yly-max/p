@@ -6,6 +6,7 @@ const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
 const Characters = preload("res://scripts/data/CharacterCatalog.gd")
 const ThemePalette = preload("res://scripts/data/ThemePalette.gd")
+const LucianMotion = preload("res://scripts/ui/LucianMotion.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
 const HeroPreview = preload("res://scripts/ui/HeroPreview.gd")
 const ColorBar = preload("res://scripts/ui/ColorBar.gd")
@@ -223,6 +224,7 @@ func _make_reward_char_card(rc: Dictionary) -> Button:
 
 	if unlocked:
 		card.pressed.connect(_on_char_pressed.bind(id))
+	LucianMotion.attach_button_motion(card)
 	return card
 
 
@@ -286,6 +288,7 @@ func _make_char_card(c: Dictionary) -> Button:
 	col.add_child(strip)
 
 	card.pressed.connect(_on_char_pressed.bind(id))
+	LucianMotion.attach_button_motion(card)
 	return card
 
 
@@ -328,6 +331,7 @@ func _build_color_panel() -> PanelContainer:
 		b.add_theme_stylebox_override("focus", UiKit.make_style_box(Color(0, 0, 0, 0), UiKit.C_ORANGE, 3, 0.0, 0.0))
 		b.pressed.connect(_on_swatch_pressed.bind(sc))
 		sw_row.add_child(b)
+		LucianMotion.attach_button_motion(b)
 
 	# HSV 滑杆
 	var hsv := _working

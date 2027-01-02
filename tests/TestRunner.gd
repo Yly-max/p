@@ -528,7 +528,7 @@ func _check_checkin_system() -> void:
 
 
 func _check_main_menu_v22() -> void:
-	print("== 10. 主菜单 v2.5 纸与方排版与极简 HUD ==")
+	print("== 10. 主菜单 v3.0 Porcelain 圆角大厂风 + 全按钮 scale + 新皮肤 ==")
 	const MainMenuScene = preload("res://scenes/MainMenu.tscn")
 	const BgScript = preload("res://scripts/level/Background.gd")
 	GameManager.set_language("zh_CN")
@@ -547,14 +547,15 @@ func _check_main_menu_v22() -> void:
 	_check(menu._checkin_button != null and menu._quit_button != null, "主菜单应有签到与退出按钮")
 	_check(not menu._checkin_button.disabled and menu._checkin_button.visible, "签到按钮应可见可用")
 
-	# 2) v2.5 纸与方排版：深墨主操作条 + 2x3 细线导航 + 一道 2px 进度线 + 右侧悬吊橙方
-	_check(absf(menu._continue_button.position.x - 92.0) < 1.0 and menu._continue_button.size.x == 476.0, "主继续条位于左栏（x=92, w=476）")
-	_check(menu._start_button.position.y == menu._checkin_button.position.y and menu._daily_button.position.y > menu._start_button.position.y, "2x3 细线导航行距整齐")
-	_check(menu._checkin_button.position.x == menu._char_button.position.x and menu._char_button.position.y == menu._daily_button.position.y, "两列细线导航对齐")
+	# 2) v3.0 Porcelain 大厂圆角风：宽主按钮 + 2x3 圆角卡片 + 圆角进度条 + 右侧深墨展示舱
+	_check(absf(menu._continue_button.position.x - 76.0) < 1.0 and menu._continue_button.size.x == 524.0, "主继续按钮位于左栏（x=76, w=524）")
+	_check(menu._start_button.position.y == menu._checkin_button.position.y and menu._daily_button.position.y > menu._start_button.position.y, "2x3 圆角卡片行距整齐")
+	_check(menu._checkin_button.position.x == menu._char_button.position.x and menu._char_button.position.y == menu._daily_button.position.y, "两列圆角卡片对齐")
 	_check(menu._journal_button.position.y == menu._help_button.position.y and menu._help_button.position.y > menu._char_button.position.y, "第三行寄语/说明对齐")
-	_check(menu._continue_button.position.x + menu._continue_button.size.x <= 570.0 and menu._quit_button.position.y < 560.0, "左栏克制且退出低存在")
-	_check(menu._progress_track != null and menu._progress_fill != null and absf(menu._progress_track.size.y - 2.0) < 0.1, "60 格方阵改由 2px 进度细线取代")
-	_check(menu._backdrop.show_hero and menu._backdrop.interactive_showcase, "背景启用悬吊主角与右下角极小色点")
+	_check(menu._continue_button.position.x + menu._continue_button.size.x <= 630.0 and menu._quit_button.position.y < 660.0, "左栏与右侧展示舱分区清晰")
+	_check(menu._progress_track != null and menu._progress_fill != null and absf(menu._progress_track.size.y - 10.0) < 0.1, "圆角胶囊进度条存在（高 10px）")
+	_check(menu._backdrop.show_hero and menu._backdrop.interactive_showcase, "背景启用原版母题：展示舱 + 轻跳主角 + 收集品 + 色票坞")
+	_check(UiKit.C_BG.b >= UiKit.C_BG.r and UiKit.C_CREAM.r > 0.97, "新皮肤应为冷瓷白底而非旧暖黄底")
 
 	# HUD 纯图形化检查：关卡号不含长名称、收集文字隐藏、徽章用图标类型区分
 	var hud_scr = load("res://scripts/ui/HUD.gd")
@@ -574,18 +575,33 @@ func _check_main_menu_v22() -> void:
 	# 3) 入场极轻（仅 0.2s 淡入，无位移与粒子喧闹），完成后完全清晰
 	_check(is_equal_approx(menu._content_root.modulate.a, 1.0) and menu._content_root.position == Vector2.ZERO, "菜单入场应快速完成且位置零偏移")
 
-	# 4) MenuCleanButton 悬停微交互（内部标记生长，外框不动）
+	# 4) MenuCleanButton：悬停/按下必须触发 scale（Lucian #002 动效）且外框位置不抖动
 	var b0: Button = menu._start_button
 	var pos0 := b0.position
 	b0.mouse_entered.emit()
-	for i in range(14):
+	for i in range(16):
 		await get_tree().process_frame
 	_check(float(b0.get("_hover")) > 0.5, "按钮悬停进度应平滑上升（%.2f）" % float(b0.get("_hover")))
 	_check(b0.position == pos0, "悬停时按钮外框位置必须保持不变（防抖动）")
-	b0.mouse_exited.emit()
-	for i in range(16):
+	_check(b0.scale.x > 1.01, "悬停时按钮应放大（scale=%.3f）" % b0.scale.x)
+	b0.button_down.emit()
+	for i in range(8):
 		await get_tree().process_frame
-	_check(float(b0.get("_hover")) < 0.05, "鼠标移开后悬停反馈应回落")
+	_check(b0.scale.x < 0.98, "按下时按钮应缩小（scale=%.3f）" % b0.scale.x)
+	b0.button_up.emit()
+	b0.mouse_exited.emit()
+	b0._hover_flag = false
+	for i in range(24):
+		await get_tree().process_frame
+	_check(float(b0.get("_hover")) < 0.05 and absf(b0.scale.x - 1.0) < 0.01, "鼠标移开后悬停反馈与缩放应回落（hover=%.2f scale=%.3f）" % [float(b0.get("_hover")), b0.scale.x])
+	# 其它按钮（主按钮 / 帮助面板原生按钮）同样挂载 Lucian scale 动效
+	_check(menu._continue_button.has_method("_process") and menu._continue_button.get("content_mode") != null, "主继续按钮使用带 scale 的圆角按钮组件")
+	var help_ok := false
+	for ch in menu._help_overlay.find_children("*", "Button", true, false):
+		if ch.has_meta("lucian_motion"):
+			help_ok = true
+			break
+	_check(help_ok, "帮助面板内的按钮应挂载 LucianMotion scale 动效")
 
 	# 5) 色票一键切换主题色 + 点击主菜单角色预览即时互动
 	menu._on_quick_swatch("sky")
@@ -618,7 +634,7 @@ func _check_main_menu_v22() -> void:
 	# 7) 四语言主菜单键与页脚版本齐全
 	for lang in ["zh_CN", "en", "ja", "ko"]:
 		GameManager.set_language(lang)
-		_check(I18n.t("mc_go_short") != "mc_go_short" and I18n.t("menu_footer").contains("v2.5.0"), "语言 %s 主菜单短签文案/页脚版本应正确" % lang)
+		_check(I18n.t("mc_go_short") != "mc_go_short" and I18n.t("menu_footer").contains("v3.0.0"), "语言 %s 主菜单短签文案/页脚版本应正确" % lang)
 	GameManager.set_language("zh_CN")
 	menu._refresh_progress()
 

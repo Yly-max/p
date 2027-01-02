@@ -114,7 +114,7 @@ func _make_chapter(chapter: int) -> PanelContainer:
 	for index in Catalog.chapter_indices(chapter):
 		var idx := int(index)
 		var info: Dictionary = Catalog.LEVELS[idx]
-		var cell := UiKit.make_panel(Color("#F3E7D6"), Color("#E0CFB8"), 1, 8.0)
+		var cell := UiKit.make_panel(Color("#F4F6FB"), Color("#E2E8F0"), 1, 8.0)
 		cell.custom_minimum_size.x = 520.0
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		grid.add_child(cell)

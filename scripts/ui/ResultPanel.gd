@@ -99,7 +99,7 @@ func _build() -> void:
 	head_row.add_child(tail_spacer)
 
 	# 成绩面板
-	var stats := UiKit.make_panel(Color("#F3E7D6"), Color("#E0CFB8"), 2, 16.0)
+	var stats := UiKit.make_panel(Color("#F4F6FB"), Color("#E2E8F0"), 2, 16.0)
 	box.add_child(stats)
 	var stats_box := VBoxContainer.new()
 	stats_box.add_theme_constant_override("separation", 8)

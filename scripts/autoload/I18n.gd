@@ -18,7 +18,7 @@ var _strings: Dictionary = {
 	"zh_CN": {
 		"app_label": "矩形几何平台跳跃", "app_tagline": "翻滚、跳跃，抵达青色终点。",
 		"menu_start": "开始游戏", "menu_help": "操作说明", "menu_quit": "退出游戏",
-		"menu_footer": "v2.5.0",
+		"menu_footer": "v3.0.0",
 		"menu_progress": "已解锁 %d / %d 关  ·  已收集 %d / %d 枚",
 		"menu_language": "语言",
 		"help_title": "操作说明", "help_operation": "操作", "help_keyboard": "键盘", "help_touch": "触屏",
@@ -67,7 +67,7 @@ var _strings: Dictionary = {
 	"en": {
 		"app_label": "Rectangle platformer", "app_tagline": "Roll, jump, and reach the cyan goal.",
 		"menu_start": "Start Game", "menu_help": "Controls", "menu_quit": "Quit",
-		"menu_footer": "v2.5.0",
+		"menu_footer": "v3.0.0",
 		"menu_progress": "Unlocked %d / %d  ·  Collected %d / %d",
 		"menu_language": "Language",
 		"help_title": "Controls", "help_operation": "Action", "help_keyboard": "Keyboard", "help_touch": "Touch",
@@ -116,7 +116,7 @@ var _strings: Dictionary = {
 	"ja": {
 		"app_label": "矩形アクション", "app_tagline": "転がって跳んで、青いゴールへ。",
 		"menu_start": "ゲーム開始", "menu_help": "操作説明", "menu_quit": "終了",
-		"menu_footer": "v2.5.0",
+		"menu_footer": "v3.0.0",
 		"menu_progress": "解放 %d / %d  ·  收集 %d / %d",
 		"menu_language": "言語",
 		"help_title": "操作説明", "help_operation": "操作", "help_keyboard": "キーボード", "help_touch": "タッチ",
@@ -165,7 +165,7 @@ var _strings: Dictionary = {
 	"ko": {
 		"app_label": "사각형 플랫폼", "app_tagline": "굴리고 점프해서 청록색 결승점으로!",
 		"menu_start": "게임 시작", "menu_help": "조작 설명", "menu_quit": "종료",
-		"menu_footer": "v2.5.0",
+		"menu_footer": "v3.0.0",
 		"menu_progress": "잠금 해제 %d / %d  ·  수집 %d / %d",
 		"menu_language": "언어",
 		"help_title": "조작 설명", "help_operation": "동작", "help_keyboard": "키보드", "help_touch": "터치",

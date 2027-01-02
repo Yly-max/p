@@ -3,115 +3,123 @@
 from common import L, auto_k
 
 
+def gate(c, x):
+    for r in range(11, 15):
+        c.set(x, r, "D")
+
+
 def b1(c):
-    c.ground(0, 8); c.put(6, 14, "S")
-    c.ground(12, 18, 10)
-    c.hline(20, 23, 9, "=")
-    for x in range(25, 29): c.set(x, 14, "^")
-    c.ground(25, 29, 15); c.ground(30, 36)
-    c.put(2, 14, "P"); c.put(34, 14, "G")
-    c.add_c(9, 8); c.add_c(21, 7); c.add_c(27, 11)
+    # 回望：弹簧、云板、一小段尖刺与最后一跳
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.ground(10, 15, 12); c.hline(17, 20, 10, "=")
+    c.ground(24, 29); c.set(26, 14, "^"); c.set(27, 14, "^")
+    c.ground(33, 36)
+    c.put(2, 14, "P"); c.put(35, 14, "G")
+    c.add_c(8, 8); c.add_c(18, 8); c.add_c(26, 11)
+    auto_k(c)
 
 
 def b2(c):
+    # 刃与冰：弹簧落上冰面，在头顶巡逻锯下贴地滑过，再落地跳过终点前齿轮
     c.ground(0, 6); c.put(5, 14, "S")
-    c.ground(11, 20, 13)
-    for x in range(11, 20): c.set(x, 13, "I")
-    c.saw(13, 10, 18, 10, 90)
-    c.ground(21, 26, 14); c.set(23, 13, "X")
-    c.ground(27, 38)
-    c.put(2, 14, "P"); c.put(36, 14, "G")
-    c.add_c(9, 8); c.add_c(15, 9); c.add_c(32, 13)
+    c.ground(10, 17, 12, "I")
+    c.saw(12, 10, 16, 10, 90)
+    c.ground(20, 25, 14); c.ground(29, 37)
+    c.set(32, 14, "X")
+    c.put(2, 14, "P"); c.put(35, 14, "G")
+    c.add_c(8, 8); c.add_c(14, 11); c.add_c(23, 13)
     auto_k(c)
 
 
 def b3(c):
-    c.ground(0, 9)
-    c.platform(11, 14, 18, 14, 95)
-    c.ground(20, 27)
-    c.portal(7, 14, 24, 14)
-    c.ground(28, 37)
+    # 门与潮：渡船接传送门，一条水平线走完水与门
+    c.ground(0, 8)
+    c.platform(11, 14, 17, 14, 95)
+    c.ground(19, 24); c.ground(28, 37)
+    c.portal(23, 14, 30, 14)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(6, 13); c.add_c(23, 13); c.add_c(32, 13)
+    c.add_c(14, 12); c.add_c(21, 13); c.add_c(32, 13)
     auto_k(c)
+
 
 def b4(c):
-    c.ground(0, 8); c.put(6, 14, "S")
-    for x in range(11, 17): c.set(x, 15, "B")
-    c.ground(11, 16, 16)
-    c.ground(17, 21, 13)
-    c.hline(22, 25, 11, "=")
-    c.ground(26, 31, 10); c.ground(32, 40)
-    c.put(2, 14, "P"); c.put(38, 14, "G")
-    c.add_c(9, 8); c.add_c(19, 11); c.add_c(28, 8)
+    # 碎裂之翼：弹簧落上 4 格宽高台，冲过 5 格碎裂桥，再借云板落到终点
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.ground(10, 13, 12)
+    for x in range(14, 19):
+        c.set(x, 12, "B")
+    c.ground(19, 26, 12); c.hline(29, 32, 11, "=")
+    c.ground(35, 39)
+    c.put(2, 14, "P"); c.put(37, 14, "G")
+    c.add_c(8, 8); c.add_c(21, 10); c.add_c(30, 9)
     auto_k(c)
+
 
 def b5(c):
+    # 垂直归途：升降台、两级云梯与顶层终点
     c.ground(0, 7)
-    c.hline(9, 12, 13, "="); c.hline(14, 17, 11, "=")
-    c.hline(19, 22, 9, "=")
-    c.platform(22, 14, 22, 10, 85)
-    c.ground(24, 29, 9); c.set(26, 8, "X")
-    c.ground(30, 37)
-    c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(10, 11); c.add_c(15, 9); c.add_c(27, 7)
+    c.platform(8, 14, 8, 10, 85)
+    c.ground(10, 14, 10); c.hline(16, 19, 8, "="); c.hline(21, 24, 6, "=")
+    c.ground(26, 33, 6)
+    c.put(2, 14, "P"); c.put(30, 5, "G")
+    c.add_c(8, 9); c.add_c(12, 8); c.add_c(22, 4)
     auto_k(c)
 
+
 def b6(c):
-    c.ground(0, 7)
-    c.hline(9, 13, 13, "="); c.hline(15, 19, 11, "=")
-    c.ground(21, 25, 11)
-    for x in range(26, 31): c.set(x, 14, "^")
-    c.ground(26, 30, 15)
-    c.ground(31, 39)
-    c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(11, 11); c.add_c(17, 9); c.add_c(28, 11)
+    # 双线：上层云板安稳，下层尖刺是更短的考验，最后两级下行台阶
+    c.ground(0, 6); c.ground(8, 13)
+    for x in range(8, 14):
+        c.set(x, 14, "^")
+    c.hline(8, 12, 13, "="); c.hline(14, 17, 12, "=")
+    c.ground(19, 24, 12); c.ground(28, 34, 14); c.ground(37, 39)
+    c.put(2, 14, "P"); c.put(38, 14, "G")
+    c.add_c(10, 10); c.add_c(15, 10); c.add_c(30, 12)
+    auto_k(c)
 
 
 def b7(c):
+    # 时差：渡船上方有巡逻锯掠过（贴地站立安全、起跳会撞上），踩下开关打开终点前闸门
     c.ground(0, 7)
-    c.platform(10, 14, 17, 14, 100)
-    c.saw(11, 12, 18, 12, 100)
-    c.ground(19, 25)
-    c.put(21, 14, "E")
-    c.set(30, 14, "D"); c.set(30, 13, "D")
-    c.ground(26, 37)
+    c.platform(10, 14, 15, 14, 100)
+    c.saw(11, 12, 14, 12, 90)
+    c.ground(17, 22); c.put(20, 14, "E")
+    c.ground(23, 37)
+    gate(c, 29)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(11, 13); c.add_c(23, 13); c.add_c(33, 13)
-    auto_k(c)
+    c.add_c(8, 12); c.add_c(20, 12); c.add_c(33, 12)
 
 
 def b8(c):
-    c.ground(0, 6); c.ground(7, 16, 15, "I")
-    c.ground(17, 22, 14)
-    c.ground(23, 26, 13)
-    c.ground(27, 34)
+    # 静默：长冰面、一块云板与三枚光点，没有危险，只听滑行声
+    c.ground(0, 5); c.ground(6, 15, 15, "I")
+    c.ground(16, 22); c.hline(24, 27, 13, "=")
+    c.ground(29, 34)
     c.put(2, 14, "P"); c.put(32, 14, "G")
-    c.add_c(11, 13); c.add_c(20, 12); c.add_c(25, 11)
+    c.add_c(9, 13); c.add_c(19, 13); c.add_c(25, 11)
 
 
 def b9(c):
-    c.ground(0, 8); c.put(6, 14, "S")
-    c.ground(12, 17, 10)
-    c.hline(19, 22, 9, "=")
-    c.ground(24, 28, 10); c.set(26, 9, "X")
-    c.ground(29, 33, 13)
-    c.saw(30, 12, 35, 12, 90)
-    c.ground(34, 41)
+    # 终章前夜：弹簧、两枚静锯、巡逻锯与云板合奏
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.ground(10, 14, 12); c.set(12, 11, "X")
+    c.hline(16, 19, 10, "=")
+    c.ground(22, 27, 11); c.set(24, 10, "X")
+    c.ground(31, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
-    c.add_c(9, 8); c.add_c(20, 7); c.add_c(31, 11)
+    c.add_c(8, 8); c.add_c(13, 9); c.add_c(25, 8)
     auto_k(c)
 
+
 def b10(c):
-    c.ground(0, 7); c.ground(8, 10, 14)
-    c.ground(14, 18)
-    c.put(16, 14, "S")
-    c.hline(22, 25, 10, "=")
-    c.ground(27, 31, 10)
-    c.portal(29, 9, 36, 14)
-    c.ground(33, 41)
+    # 抵达：台阶、弹簧、云板与一扇门，回到最初的形状
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.ground(10, 14, 12); c.hline(16, 19, 10, "="); c.hline(21, 24, 8, "=")
+    c.ground(26, 30, 8)
+    c.portal(29, 7, 34, 14)
+    c.ground(32, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
-    c.add_c(9, 12); c.add_c(23, 7); c.add_c(37, 13)
+    c.add_c(8, 8); c.add_c(17, 8); c.add_c(22, 6)
     auto_k(c)
 
 

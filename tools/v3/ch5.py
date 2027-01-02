@@ -3,110 +3,116 @@
 from common import L, auto_k
 
 
+def gate(c, x):
+    # 四格高闸门（160px），无法靠普通跳跃翻越，只能由开关开启
+    for r in range(11, 15):
+        c.set(x, r, "D")
+
+
 def b1(c):
-    c.ground(0, 10)
-    for x in range(11, 19): c.set(x, 16, "X")
-    c.ground(11, 18, 17)
-    c.ground(19, 27); c.ground(28, 37)
-    c.portal(8, 14, 21, 14)
+    # 门之彼端：单向传送门跨过整片尖刺深沟
+    c.ground(0, 9); c.ground(18, 37)
+    c.portal(8, 14, 19, 14)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(6, 13); c.add_c(24, 13); c.add_c(31, 13)
+    c.add_c(5, 12); c.add_c(22, 12); c.add_c(30, 12)
     auto_k(c)
 
+
 def b2(c):
-    c.ground(0, 9)
-    c.ground(10, 17, 9)
-    c.ground(18, 27)
+    # 上层密室：传送到高台，再从高台另一扇门回到主路前方
+    c.ground(0, 9); c.ground(10, 17, 9); c.ground(18, 35)
     c.portal(7, 14, 12, 8)
     c.portal(15, 8, 21, 14)
-    c.put(2, 14, "P"); c.put(25, 14, "G")
-    c.add_c(5, 13); c.add_c(13, 7); c.add_c(23, 13)
+    c.put(2, 14, "P"); c.put(31, 14, "G")
+    c.add_c(5, 13); c.add_c(13, 7); c.add_c(24, 12)
 
 
 def b3(c):
-    c.ground(0, 8)
-    c.ground(9, 15, 10)
-    c.ground(16, 24)
+    # 折返：两对门把路线折成一道 Z，上上下下再越过最后 3 格缺口
+    c.ground(0, 8); c.ground(9, 15, 10); c.ground(16, 24)
+    c.ground(28, 33)
     c.portal(6, 14, 11, 9)
-    c.portal(14, 9, 20, 14)
-    c.put(2, 14, "P"); c.put(22, 14, "G")
-    c.add_c(4, 13); c.add_c(12, 8); c.add_c(18, 13)
+    c.portal(13, 9, 18, 14)
+    c.put(2, 14, "P"); c.put(31, 14, "G")
+    c.add_c(4, 13); c.add_c(12, 8); c.add_c(21, 12)
 
 
 def b4(c):
+    # 开关：两级单向台把开关送到手边，踩下后打开主路闸门
     c.ground(0, 36)
-    c.hline(9, 13, 13, "="); c.hline(16, 20, 13, "=")
-    c.put(18, 12, "E")
-    c.set(27, 14, "D"); c.set(27, 13, "D")
+    c.hline(9, 13, 13, "="); c.hline(15, 19, 11, "=")
+    c.put(17, 10, "E")
+    gate(c, 27)
     c.put(2, 14, "P"); c.put(34, 14, "G")
-    c.add_c(11, 12); c.add_c(18, 11); c.add_c(31, 13)
+    c.add_c(11, 11); c.add_c(17, 8); c.add_c(31, 12)
 
 
 def b5(c):
-    c.ground(0, 9)
-    c.ground(10, 16, 9)
-    c.ground(17, 36)
-    c.portal(7, 14, 12, 8)
+    # 门后开关：传送进上层房间踩开关，再落回主路穿过闸门
+    c.ground(0, 9); c.ground(10, 16, 9); c.ground(17, 36)
+    c.portal(7, 14, 11, 8)
     c.put(14, 8, "E")
-    c.set(22, 14, "D"); c.set(22, 13, "D")
+    gate(c, 22)
     c.put(2, 14, "P"); c.put(34, 14, "G")
-    c.add_c(5, 13); c.add_c(13, 7); c.add_c(28, 13)
-    auto_k(c)
+    c.add_c(5, 13); c.add_c(13, 7); c.add_c(27, 12)
+
 
 def b6(c):
+    # 双闸一门：一枚开关同时打开两道四格高闸门
     c.ground(0, 37)
     c.put(8, 14, "E")
-    c.set(16, 14, "D"); c.set(16, 13, "D")
-    c.set(26, 14, "D"); c.set(26, 13, "D")
+    gate(c, 16)
+    gate(c, 26)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(8, 12); c.add_c(21, 13); c.add_c(31, 13)
+    c.add_c(11, 13); c.add_c(21, 13); c.add_c(31, 13)
 
 
 def b7(c):
-    c.ground(0, 9)
-    c.ground(10, 17, 9)
-    c.ground(18, 30)
-    c.portal(7, 14, 12, 8)
-    for x in range(19, 24): c.set(x, 15, "B")
-    c.ground(24, 30); c.ground(31, 39)
+    # 跃迁碎桥：传送到 2 格宽落脚点，紧接着冲向 4 格碎裂桥与最后的长跳
+    c.ground(0, 8); c.ground(10, 11)
+    for x in range(12, 16):
+        c.set(x, 15, "B")
+    c.ground(16, 24); c.ground(28, 39)
+    c.portal(6, 14, 10, 14)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(5, 13); c.add_c(13, 7); c.add_c(21, 13)
+    c.add_c(4, 12); c.add_c(19, 12); c.add_c(31, 12)
     auto_k(c)
+
 
 def b8(c):
-    c.ground(0, 8)
-    c.ground(9, 20, 15, "I")
-    c.ground(21, 37)
-    c.portal(6, 14, 24, 14)
-    c.set(30, 14, "D"); c.set(30, 13, "D")
-    c.put(8, 14, "E")
+    # 冰与门：滑过冰面时顺手踩下开关，尽头闸门应声打开
+    c.ground(0, 5); c.ground(6, 17, 15, "I")
+    c.ground(18, 37)
+    c.put(20, 14, "E")
+    gate(c, 24)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(4, 13); c.add_c(14, 13); c.add_c(33, 13)
+    c.add_c(3, 13); c.add_c(13, 14); c.add_c(30, 14)
     auto_k(c)
+
 
 def b9(c):
-    c.ground(0, 8)
-    c.platform(7, 14, 7, 10, 85)
-    c.ground(9, 19, 10)
-    c.put(14, 9, "E")
-    c.ground(20, 37)
-    c.portal(17, 9, 25, 14)
-    c.set(30, 14, "D"); c.set(30, 13, "D")
+    # 回环：升降台 → 踩开关 → 传送门回到地面主路 → 穿过已开启的闸门
+    c.ground(0, 7)
+    c.platform(8, 14, 8, 10, 85)
+    c.ground(10, 16, 10)
+    c.put(13, 9, "E")
+    c.portal(15, 9, 24, 14)
+    c.ground(22, 37)
+    gate(c, 30)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(7, 11); c.add_c(14, 7); c.add_c(28, 13)
-    auto_k(c)
+    c.add_c(8, 9); c.add_c(13, 7); c.add_c(26, 13)
+
 
 def b10(c):
-    c.ground(0, 8)
-    c.ground(9, 16, 9)
-    c.put(12, 8, "E")
-    c.ground(17, 36)
-    c.portal(6, 14, 11, 8)
-    c.set(22, 14, "X")
-    c.set(27, 14, "D"); c.set(27, 13, "D")
+    # 折跃毕业：传送进上层、跳过静锯踩开关，再落回主路过闸门
+    c.ground(0, 8); c.ground(9, 15, 9); c.ground(16, 36)
+    c.portal(6, 14, 10, 8)
+    c.set(13, 8, "X")
+    c.put(15, 8, "E")
+    gate(c, 22)
+    c.set(28, 14, "X")
     c.put(2, 14, "P"); c.put(34, 14, "G")
-    c.add_c(4, 13); c.add_c(13, 7); c.add_c(31, 13)
-    auto_k(c)
+    c.add_c(5, 13); c.add_c(11, 7); c.add_c(25, 13)
 
 
 CHAPTER5 = [

@@ -349,6 +349,8 @@ func _compute_plan(planner, search, root, p) -> Array:
 	s.pcd = p.portal_cooldown
 	s.jbuf = p.jump_buffer_timer
 	s.t = cur_sim_clock
+	# 闸门已真实打开时同步给规划器，避免后续寻路仍按关门状态空搜
+	s.gates = 1 if (planner.gate_rects.size() > 0 and _gates_open_live(root)) else 0
 
 	# 1) 优先收集未收集的宝石（限制尝试预算，避免绕路太久）
 	if int(root.collected_count) < 3 and GameManager.run_deaths == 0:

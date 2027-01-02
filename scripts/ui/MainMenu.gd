@@ -1,6 +1,6 @@
 extends Control
-## 主菜单 v2.5「纸与方 · 悬方」：瑞士排版式低文字界面 + 右侧悬吊橙方。
-## 无仪表盘装饰、无像素图标、无按钮盒子，仅靠比例、细线与一枚主角方形成视觉焦点。
+## 主菜单 v3.0「Porcelain Studio」：大厂风格圆角卡片 + 全部按钮 scale 微交互（Lucian #002 动效令牌）。
+## 左侧：标题、主按钮、2×3 圆角功能卡片、圆角进度条；右侧回归原版母题（平台 + 轻跳主角 + 收集品）并升级为深墨展示舱。
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const Catalog = preload("res://scripts/level/LevelCatalog.gd")
@@ -8,6 +8,10 @@ const Daily = preload("res://scripts/data/DailyChallenge.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
 const MenuCleanButton = preload("res://scripts/ui/MenuCleanButton.gd")
 const LucianToast = preload("res://scripts/ui/LucianToast.gd")
+const LucianMotion = preload("res://scripts/ui/LucianMotion.gd")
+
+const LX := 76.0
+const LW := 524.0
 
 var _start_button: Button
 var _continue_button: Button
@@ -24,8 +28,8 @@ var _daily_hint: Label
 var _progress_label: Label
 var _star_bar
 var _star_label: Label
-var _progress_track: ColorRect
-var _progress_fill: ColorRect
+var _progress_track: Control
+var _progress_fill: Control
 var _version_label: Label
 var _device_label: Label
 var _touch_state_label: Label
@@ -48,7 +52,6 @@ func _ready() -> void:
 	GameManager.theme_changed.connect(_on_theme_or_progress)
 	GameManager.progress_changed.connect(_on_theme_or_progress)
 	GameManager.checkin_changed.connect(_on_theme_or_progress)
-	_continue_button.call_deferred("grab_focus")
 
 
 func _build_backdrop() -> void:
@@ -84,7 +87,7 @@ func _on_theme_or_progress() -> void:
 	_refresh_progress()
 
 
-func _make_clean(text: String, variant: String, x: float, y: float, w: float, h: float, fsz: int, mode: String = "line") -> Button:
+func _make_clean(text: String, variant: String, x: float, y: float, w: float, h: float, fsz: int, mode: String = "row") -> Button:
 	var b := MenuCleanButton.new()
 	b.text = text
 	b.variant = variant
@@ -98,85 +101,126 @@ func _make_clean(text: String, variant: String, x: float, y: float, w: float, h:
 	return b
 
 
+func _rounded_panel(rect: Rect2, fill: Color, radius: float, border: Color = Color(0, 0, 0, 0), bw: int = 0) -> Panel:
+	var p := Panel.new()
+	p.position = rect.position
+	p.size = rect.size
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = border
+	sb.border_width_left = bw
+	sb.border_width_right = bw
+	sb.border_width_top = bw
+	sb.border_width_bottom = bw
+	sb.corner_radius_top_left = int(radius)
+	sb.corner_radius_top_right = int(radius)
+	sb.corner_radius_bottom_left = int(radius)
+	sb.corner_radius_bottom_right = int(radius)
+	p.add_theme_stylebox_override("panel", sb)
+	_content_root.add_child(p)
+	return p
+
+
 func _build_content() -> void:
 	_content_root = Control.new()
 	_content_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_content_root)
 	_content_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var en_title := UiKit.make_label("O R A N G E   R O L L", 11, UiKit.C_MUTED, true)
-	en_title.position = Vector2(92, 76)
+	# 顶部小标：圆角主题色小块 + ORANGE ROLL
+	_rounded_panel(Rect2(LX, 86, 9, 9), UiKit.C_ORANGE, 3.0)
+	var en_title := UiKit.make_label("ORANGE ROLL", 12, UiKit.C_MUTED, true)
+	en_title.position = Vector2(LX + 18, 80)
 	_content_root.add_child(en_title)
 
-	var title := UiKit.make_label("橙方跃动", 64, UiKit.C_SLATE_DARK, true)
-	title.position = Vector2(88, 96)
+	var title := UiKit.make_label("橙方跃动", 62, UiKit.C_SLATE_DARK, true)
+	title.position = Vector2(LX - 3, 104)
 	_content_root.add_child(title)
 
-	# 一条深墨平涂主操作条，右端仅一道细分隔线与下一关编号
-	_continue_button = _make_clean(I18n.t("mc_go_short"), "primary", 92, 214, 476, 76, 22, "row")
+	# 主操作：主题色圆角大按钮 + 关卡编号胶囊
+	_continue_button = _make_clean(I18n.t("mc_go_short"), "primary", LX, 214, LW, 78, 22)
 	_continue_button.pressed.connect(_on_continue_pressed)
 
-	# 2x3 细线导航：没有盒子、没有图标贴纸，只有 2 字短签与一枚小方点
-	_start_button = _make_clean(I18n.t("mc_select_short"), "normal", 92, 326, 225, 48, 17)
+	# 2x3 圆角功能卡片：每张都带悬停/按下 scale + 柔光阴影
+	var cw := (LW - 14.0) * 0.5
+	var rows := [326.0, 394.0, 462.0]
+	_start_button = _make_clean(I18n.t("mc_select_short"), "normal", LX, rows[0], cw, 54, 16)
 	_start_button.pressed.connect(_on_start_pressed)
 
-	_checkin_button = _make_clean(I18n.t("mc_ci_short"), "accent", 343, 326, 225, 48, 17)
+	_checkin_button = _make_clean(I18n.t("mc_ci_short"), "accent", LX + cw + 14.0, rows[0], cw, 54, 16)
 	_checkin_button.pressed.connect(_on_checkin_pressed)
 
-	_daily_button = _make_clean(I18n.t("mc_daily_short"), "normal", 92, 384, 225, 48, 17)
+	_daily_button = _make_clean(I18n.t("mc_daily_short"), "normal", LX, rows[1], cw, 54, 16)
 	_daily_button.pressed.connect(_on_daily_pressed)
 
-	_char_button = _make_clean(I18n.t("mc_char_short"), "normal", 343, 384, 225, 48, 17)
+	_char_button = _make_clean(I18n.t("mc_char_short"), "normal", LX + cw + 14.0, rows[1], cw, 54, 16)
 	_char_button.pressed.connect(_on_char_pressed)
 
-	_journal_button = _make_clean(I18n.t("mc_journal_short"), "normal", 92, 442, 225, 48, 17)
+	_journal_button = _make_clean(I18n.t("mc_journal_short"), "normal", LX, rows[2], cw, 54, 16)
 	_journal_button.pressed.connect(_on_journal_pressed)
 
-	_help_button = _make_clean(I18n.t("mc_help_short"), "normal", 343, 442, 225, 48, 17)
+	_help_button = _make_clean(I18n.t("mc_help_short"), "normal", LX + cw + 14.0, rows[2], cw, 54, 16)
 	_help_button.pressed.connect(_on_help_pressed)
 
+	# 悬停功能卡时右侧主角轻轻弹一下作为呼应（Lucian 弹性曲线，克制）
 	var btns := [
-		[_start_button, -0.5], [_checkin_button, 0.5],
-		[_daily_button, -0.5], [_char_button, 0.5],
-		[_journal_button, -0.5], [_help_button, 0.5],
+		[_start_button, -0.6], [_checkin_button, 0.6],
+		[_daily_button, -0.6], [_char_button, 0.6],
+		[_journal_button, -0.6], [_help_button, 0.6],
 	]
 	for item in btns:
 		var b: Button = item[0]
 		var dx: float = item[1]
 		b.mouse_entered.connect(func() -> void:
 			if _backdrop != null and _backdrop.has_method("pulse_core"):
-				_backdrop.call("pulse_core", 0.3, dx)
+				_backdrop.call("pulse_core", 0.35, dx)
 		)
 
-	_quit_button = _make_clean(I18n.t("mc_quit_short"), "quiet", 92, 526, 225, 40, 14)
-	_quit_button.pressed.connect(_on_quit_pressed)
-
-	# 一行极细进度线与两个纯数字，取代 60 格方阵与星级图例
-	_progress_label = UiKit.make_label("", 13, UiKit.C_MUTED, true)
-	_progress_label.position = Vector2(92, 578)
+	# 进度区：大数字 + 圆角胶囊进度条
+	_progress_label = UiKit.make_label("", 22, UiKit.C_SLATE_DARK, true)
+	_progress_label.position = Vector2(LX, 542)
 	_content_root.add_child(_progress_label)
 
-	_star_label = UiKit.make_label("", 13, UiKit.C_MUTED, true)
-	_star_label.position = Vector2(430, 578)
+	_star_label = UiKit.make_label("", 15, UiKit.C_MUTED, true)
+	_star_label.position = Vector2(LX + LW - 160, 549)
+	_star_label.size = Vector2(160, 24)
+	_star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_content_root.add_child(_star_label)
 
-	_progress_track = UiKit.make_rect(UiKit.C_ACCENT_PALE_2, Vector2(476, 2))
-	_progress_track.position = Vector2(92, 606)
-	_content_root.add_child(_progress_track)
-	_progress_fill = UiKit.make_rect(UiKit.C_ORANGE, Vector2(0, 2))
-	_progress_fill.position = Vector2(92, 606)
+	_progress_track = _rounded_panel(Rect2(LX, 584, LW, 10), UiKit.C_ACCENT_PALE_2, 5.0)
+	_progress_fill = Panel.new()
+	_progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress_fill.position = Vector2(LX, 584)
+	_progress_fill.size = Vector2(0, 10)
+	var fsb := StyleBoxFlat.new()
+	fsb.bg_color = UiKit.C_ORANGE
+	fsb.corner_radius_top_left = 5
+	fsb.corner_radius_top_right = 5
+	fsb.corner_radius_bottom_left = 5
+	fsb.corner_radius_bottom_right = 5
+	fsb.shadow_size = 6
+	fsb.shadow_color = Color(UiKit.C_ORANGE.r, UiKit.C_ORANGE.g, UiKit.C_ORANGE.b, 0.32)
+	fsb.shadow_offset = Vector2(0, 2)
+	_progress_fill.add_theme_stylebox_override("panel", fsb)
 	_content_root.add_child(_progress_fill)
+
+	_quit_button = _make_clean(I18n.t("mc_quit_short"), "quiet", LX - 10, 612, 128, 36, 13)
+	_quit_button.pressed.connect(_on_quit_pressed)
 
 	_daily_hint = UiKit.make_label("", 11, UiKit.C_MUTED)
 	_daily_hint.visible = false
 	_content_root.add_child(_daily_hint)
-	_version_label = UiKit.make_label(I18n.t("menu_footer"), 10, UiKit.C_MUTED)
-	_version_label.position = Vector2(92, 648)
+	_version_label = UiKit.make_label(I18n.t("menu_footer"), 11, UiKit.C_MUTED)
+	_version_label.position = Vector2(LX + LW - 100, 622)
+	_version_label.size = Vector2(100, 18)
+	_version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_content_root.add_child(_version_label)
 
+	# 入场：0.22s 轻淡入 + 轻微上浮（Lucian ease，不喧闹）
 	_content_root.modulate.a = 0.0
 	var tw := create_tween()
-	tw.tween_property(_content_root, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_content_root, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _apply_button_themes() -> void:
@@ -213,15 +257,20 @@ func _refresh_progress() -> void:
 		if GameManager.get_best_time(i) >= 0.0:
 			cleared += 1
 	_progress_label.text = "%d / %d" % [cleared, Catalog.LEVELS.size()]
-	_star_label.text = "★ %d" % GameManager.get_total_stars()
+	_star_label.text = "★ %d / %d" % [GameManager.get_total_stars(), Catalog.LEVELS.size() * 3]
 	_daily_hint.text = ""
 	if _version_label != null:
 		_version_label.text = I18n.t("menu_footer")
 	if _progress_track != null:
-		_progress_track.color = UiKit.C_ACCENT_PALE_2
+		var tsb := _progress_track.get_theme_stylebox("panel") as StyleBoxFlat
+		if tsb != null:
+			tsb.bg_color = UiKit.C_ACCENT_PALE_2
 	if _progress_fill != null:
-		_progress_fill.color = UiKit.C_ORANGE
-		_progress_fill.size.x = 476.0 * float(cleared) / float(Catalog.LEVELS.size())
+		_progress_fill.size.x = LW * float(cleared) / float(Catalog.LEVELS.size())
+		var fsb := _progress_fill.get_theme_stylebox("panel") as StyleBoxFlat
+		if fsb != null:
+			fsb.bg_color = UiKit.C_ORANGE
+			fsb.shadow_color = Color(UiKit.C_ORANGE.r, UiKit.C_ORANGE.g, UiKit.C_ORANGE.b, 0.32)
 	_apply_button_themes()
 
 
@@ -241,29 +290,30 @@ func _show_menu_toast(msg: String) -> void:
 
 
 func _build_language_selector() -> void:
-	# 右上角：只留文字与一道底线，没有图标与边框盒子
+	# 右上角：浮在深色展示舱上方的玻璃胶囊，同样带 scale 反馈
 	var option := OptionButton.new()
 	option.name = "LanguageOption"
 	option.focus_mode = Control.FOCUS_ALL
 	option.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	option.add_theme_font_override("font", UiKit.regular_font())
-	option.add_theme_font_size_override("font_size", 14)
+	option.add_theme_font_override("font", UiKit.bold_font())
+	option.add_theme_font_size_override("font_size", 13)
 	option.add_theme_color_override("font_color", UiKit.C_SLATE_DARK)
-	option.add_theme_color_override("font_hover_color", UiKit.C_ORANGE_DARK)
-	option.add_theme_color_override("font_pressed_color", UiKit.C_ORANGE_DARK)
-	var transparent := StyleBoxFlat.new()
-	transparent.bg_color = Color(0, 0, 0, 0)
-	transparent.content_margin_left = 6.0
-	transparent.content_margin_right = 6.0
-	transparent.border_width_bottom = 1
-	transparent.border_color = UiKit.C_ACCENT_PALE_2
-	var active := StyleBoxFlat.new()
-	active.bg_color = Color(0, 0, 0, 0)
-	active.content_margin_left = 6.0
-	active.content_margin_right = 6.0
-	active.border_width_bottom = 1
-	active.border_color = UiKit.C_ORANGE
-	option.add_theme_stylebox_override("normal", transparent)
+	option.add_theme_color_override("font_hover_color", UiKit.C_SLATE_DARK)
+	option.add_theme_color_override("font_pressed_color", UiKit.C_SLATE_DARK)
+	option.add_theme_color_override("font_focus_color", UiKit.C_SLATE_DARK)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = UiKit.C_CREAM
+	normal.border_color = Color(0.06, 0.09, 0.16, 0.10)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(16)
+	normal.content_margin_left = 14.0
+	normal.content_margin_right = 10.0
+	normal.shadow_size = 6
+	normal.shadow_color = Color(0.04, 0.07, 0.13, 0.08)
+	normal.shadow_offset = Vector2(0, 2)
+	var active := normal.duplicate() as StyleBoxFlat
+	active.border_color = Color(UiKit.C_ORANGE.r, UiKit.C_ORANGE.g, UiKit.C_ORANGE.b, 0.65)
+	option.add_theme_stylebox_override("normal", normal)
 	option.add_theme_stylebox_override("hover", active)
 	option.add_theme_stylebox_override("pressed", active)
 	option.add_theme_stylebox_override("focus", active)
@@ -272,11 +322,12 @@ func _build_language_selector() -> void:
 	option.anchor_top = 0.0
 	option.anchor_right = 1.0
 	option.anchor_bottom = 0.0
-	option.offset_left = -178.0
-	option.offset_top = 24.0
-	option.offset_right = -56.0
-	option.offset_bottom = 56.0
+	option.offset_left = -166.0
+	option.offset_top = 16.0
+	option.offset_right = -44.0
+	option.offset_bottom = 50.0
 	_lang_box = option
+	LucianMotion.attach_button_motion(option)
 
 	for i in range(I18n.LANGUAGES.size()):
 		option.add_item(str(I18n.LANGUAGES[i]["name"]))
@@ -314,7 +365,7 @@ func _build_help_overlay() -> void:
 	_help_overlay.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var panel := UiKit.make_panel(UiKit.C_CREAM, UiKit.C_SLATE, 3, 30.0)
+	var panel := UiKit.make_panel(UiKit.C_CREAM, UiKit.C_ACCENT_PALE_2, 1, 30.0)
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -372,7 +423,7 @@ func _build_help_overlay() -> void:
 
 	box.add_child(UiKit.make_spacer(Vector2(0, 2)))
 
-	var touch_panel := UiKit.make_panel(Color("#F3E7D6"), Color("#E0CFB8"), 2, 12.0)
+	var touch_panel := UiKit.make_panel(Color("#F4F6FB"), Color("#E2E8F0"), 1, 12.0)
 	box.add_child(touch_panel)
 	var touch_row := HBoxContainer.new()
 	touch_row.add_theme_constant_override("separation", 8)
@@ -395,6 +446,7 @@ func _build_help_overlay() -> void:
 		btn.add_theme_font_size_override("font_size", 16)
 		btn.pressed.connect(_on_touch_mode_pressed.bind(item[0]))
 		touch_row.add_child(btn)
+		LucianMotion.attach_button_motion(btn)
 		_touch_buttons[item[0]] = btn
 
 	var note := UiKit.make_label(I18n.t("help_note"), 15, UiKit.C_MUTED)
@@ -461,9 +513,9 @@ func _apply_touch_button_style(button: Button, selected: bool) -> void:
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			button.add_theme_color_override(state, UiKit.C_TEXT)
 	else:
-		button.add_theme_stylebox_override("normal", UiKit.make_style_box(UiKit.C_CREAM, Color("#CBBBA5"), 2, 10.0, 6.0))
-		button.add_theme_stylebox_override("hover", UiKit.make_style_box(Color("#FFF0DD"), UiKit.C_ORANGE, 2, 10.0, 6.0))
-		button.add_theme_stylebox_override("pressed", UiKit.make_style_box(Color("#F0E2D0"), UiKit.C_ORANGE_DARK, 2, 10.0, 6.0))
+		button.add_theme_stylebox_override("normal", UiKit.make_style_box(UiKit.C_CREAM, UiKit.C_ACCENT_PALE_2, 2, 10.0, 6.0))
+		button.add_theme_stylebox_override("hover", UiKit.make_style_box(Color("#F1F5FB"), UiKit.C_ORANGE, 2, 10.0, 6.0))
+		button.add_theme_stylebox_override("pressed", UiKit.make_style_box(Color("#E8EDF5"), UiKit.C_ORANGE_DARK, 2, 10.0, 6.0))
 		button.add_theme_stylebox_override("focus", UiKit.make_style_box(Color(0, 0, 0, 0), UiKit.C_ORANGE, 3, 10.0, 6.0))
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			button.add_theme_color_override(state, UiKit.C_SLATE)
@@ -484,7 +536,6 @@ func _show_help() -> void:
 
 func _hide_help() -> void:
 	_help_overlay.visible = false
-	_continue_button.call_deferred("grab_focus")
 
 
 

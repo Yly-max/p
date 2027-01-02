@@ -10,6 +10,7 @@ extends Control
 const UiKit = preload("res://scripts/ui/UiKit.gd")
 const CheckInData = preload("res://scripts/data/CheckInData.gd")
 const ThemePalette = preload("res://scripts/data/ThemePalette.gd")
+const LucianMotion = preload("res://scripts/ui/LucianMotion.gd")
 const BackdropScript = preload("res://scripts/ui/MenuBackdrop.gd")
 const HeroPreview = preload("res://scripts/ui/HeroPreview.gd")
 const LucianStreakFlame = preload("res://scripts/ui/LucianStreakFlame.gd")
@@ -331,6 +332,7 @@ func _make_reward_card(rc: Dictionary, total_days: int) -> Button:
 
 	if unlocked:
 		b.pressed.connect(_on_reward_char_pressed.bind(id))
+	LucianMotion.attach_button_motion(b)
 	return b
 
 

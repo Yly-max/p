@@ -1,96 +1,113 @@
 #!/usr/bin/env python3
-"""第三章 · 锋芒：尖刺与齿轮锯齿，把操作收窄到「刚好」二字。"""
+"""第三章 · 锋芒：尖刺与齿轮锯齿，把动作收窄到「刚好」二字。"""
 from common import L, auto_k
 
 
 def b1(c):
-    c.ground(0, 8)
-    for x in (10, 14, 18): c.set(x, 14, "^")
-    c.ground(9, 22); c.ground(23, 27, 14); c.ground(28, 37)
+    # 红色警戒：三枚等距单尖刺，起跳前都有 4 格以上助跑
+    c.ground(0, 37)
+    for x in (9, 15, 21):
+        c.set(x, 14, "^")
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(12, 11); c.add_c(16, 11); c.add_c(25, 12)
+    c.add_c(9, 11); c.add_c(15, 11); c.add_c(21, 11)
 
 
 def b2(c):
+    # 锯齿初见：一枚静齿轮 + 一座 2 格高台
     c.ground(0, 38)
     c.set(14, 14, "X")
-    c.ground(24, 28, 13)
+    c.ground(22, 27, 13)
     c.put(2, 14, "P"); c.put(36, 14, "G")
-    c.add_c(14, 11); c.add_c(26, 11); c.add_c(32, 13)
+    c.add_c(14, 11); c.add_c(24, 10); c.add_c(31, 13)
 
 
 def b3(c):
-    c.ground(0, 7)
-    c.ground(8, 11, 13)
-    c.ground(12, 16); c.set(13, 14, "^"); c.set(14, 14, "^"); c.set(15, 14, "^")
-    c.ground(17, 20, 13)
-    c.ground(21, 25); c.set(22, 14, "^"); c.set(23, 14, "^"); c.set(24, 14, "^")
-    c.ground(26, 29, 13); c.ground(30, 39)
+    # 尖刺谷：两道浅沟夹着一座 1 格高安全岛，落点始终可见
+    c.ground(0, 7); c.ground(8, 10)
+    for x in (8, 9, 10):
+        c.set(x, 14, "^")
+    c.ground(11, 14, 14)
+    c.ground(15, 16)
+    for x in (15, 16):
+        c.set(x, 14, "^")
+    c.ground(17, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(9, 11); c.add_c(18, 11); c.add_c(27, 11)
+    c.add_c(9, 11); c.add_c(12, 12); c.add_c(15, 11)
 
 
 def b4(c):
+    # 巡逻刃：一枚横向往返的齿轮在中段巡逻，站定看准节拍跳过
     c.ground(0, 36)
-    c.saw(10, 12, 24, 12, 80)
+    c.saw(10, 14, 24, 14, 85)
     c.put(2, 14, "P"); c.put(34, 14, "G")
-    c.add_c(6, 12); c.add_c(17, 11); c.add_c(26, 12)
+    c.add_c(6, 12); c.add_c(18, 11); c.add_c(28, 12)
     auto_k(c)
 
 
 def b5(c):
-    c.ground(0, 6)
-    c.set(9, 14, "X"); c.set(14, 14, "X")
-    c.ground(7, 18); c.ground(22, 26, 14); c.ground(27, 37)
+    # 双齿：两枚静齿轮相隔 9 格，各自给足起跳与落地空间
+    c.ground(0, 37)
+    c.set(12, 14, "X"); c.set(21, 14, "X")
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(9, 11); c.add_c(14, 11); c.add_c(24, 12)
+    c.add_c(12, 11); c.add_c(21, 11); c.add_c(28, 13)
 
 
 def b6(c):
+    # 低顶：压到 2 格净空的走廊里，三枚地锯只能用短跳越过
     c.ground(0, 36)
-    c.solid(8, 9, 18, 1)
-    for x in (10, 12, 14, 16, 18, 20, 22, 24):
-        c.set(x, 10, "^")
+    c.solid(8, 11, 21, 1)
+    for x in (12, 18, 24):
+        c.set(x, 14, "X")
     c.put(2, 14, "P"); c.put(34, 14, "G")
-    c.add_c(11, 12); c.add_c(17, 12); c.add_c(23, 12)
+    c.add_c(15, 13); c.add_c(21, 13); c.add_c(27, 13)
 
 
 def b7(c):
-    c.ground(0, 12); c.put(11, 14, "S")
-    for x in range(13, 19): c.set(x, 16, "X")
-    c.ground(13, 18, 17)
-    c.ground(19, 26); c.ground(27, 37)
+    # 弹越锯河：弹簧越过一排尖刺河床，落在 6 格宽高台上
+    c.ground(0, 9); c.put(4, 14, "S")
+    for x in range(5, 10):
+        c.set(x, 14, "^")
+    c.ground(10, 15, 12)
+    c.ground(19, 37)
+    c.set(26, 14, "X")
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(13, 10); c.add_c(23, 13); c.add_c(30, 13)
+    c.add_c(8, 8); c.add_c(12, 10); c.add_c(22, 13)
     auto_k(c)
+
 
 def b8(c):
-    c.ground(0, 10); c.ground(11, 14, 13)
-    c.saw(9, 11, 9, 4, 75)
-    c.ground(15, 24, 12); c.ground(25, 29, 14); c.ground(30, 39)
+    # 垂直刃：爬两层台阶，在一枚上下往返的齿轮前等它升起，再落回右端
+    c.ground(0, 8)
+    c.ground(11, 15, 13); c.ground(16, 20, 11)
+    c.ground(24, 39)
+    c.saw(22, 6, 22, 12, 90)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(12, 11); c.add_c(19, 10); c.add_c(27, 12)
+    c.add_c(9, 12); c.add_c(14, 10); c.add_c(28, 13)
     auto_k(c)
 
+
 def b9(c):
-    c.ground(0, 6)
-    for x in range(7, 31): c.set(x, 14, "^")
-    c.ground(7, 30, 15)
-    c.hline(9, 12, 13, "="); c.hline(15, 18, 12, "=")
-    c.hline(21, 24, 13, "="); c.hline(27, 30, 12, "=")
-    c.ground(31, 39)
+    # 刺上云桥：五块单向板在尖刺池上方连成一条 1 格间隔的桥
+    c.ground(0, 5); c.ground(6, 32, 16)
+    for x in range(6, 33):
+        c.set(x, 15, "^")
+    c.hline(8, 11, 13, "="); c.hline(13, 16, 12, "="); c.hline(18, 21, 13, "=")
+    c.hline(23, 26, 12, "="); c.hline(28, 31, 13, "=")
+    c.ground(33, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(10, 11); c.add_c(16, 10); c.add_c(28, 10)
+    c.add_c(9, 11); c.add_c(19, 11); c.add_c(29, 11)
 
 
 def b10(c):
-    c.ground(0, 7)
-    c.set(10, 14, "X"); c.set(15, 14, "^"); c.set(16, 14, "^")
-    c.ground(8, 20)
-    c.saw(23, 12, 31, 12, 95)
-    c.ground(21, 34); c.ground(35, 41, 14)
-    c.put(2, 14, "P"); c.put(39, 13, "G")
-    c.add_c(10, 11); c.add_c(16, 11); c.add_c(27, 11)
+    # 锋芒毕业：尖刺、静锯、高台与走廊地锯的精炼收束
+    c.ground(0, 41)
+    c.set(7, 14, "^"); c.set(8, 14, "^")
+    c.set(13, 14, "X")
+    c.ground(16, 21, 13); c.set(19, 12, "^")
+    c.set(28, 14, "X")
+    c.set(32, 14, "^"); c.set(33, 14, "^")
+    c.put(2, 14, "P"); c.put(39, 14, "G")
+    c.add_c(8, 11); c.add_c(13, 11); c.add_c(19, 9)
     auto_k(c)
 
 

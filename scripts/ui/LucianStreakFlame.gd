@@ -10,6 +10,7 @@ signal day_slot_pressed(key: String)
 signal check_button_pressed
 
 const UiKit = preload("res://scripts/ui/UiKit.gd")
+const LucianMotion = preload("res://scripts/ui/LucianMotion.gd")
 const Motion = preload("res://scripts/ui/LucianMotion.gd")
 
 # #379 三层火苗参数：outer / middle / core
@@ -182,6 +183,7 @@ func _ready() -> void:
 		add_child(b)
 		b.pressed.connect(_on_day_pressed.bind(i))
 		_day_buttons.append(b)
+		LucianMotion.attach_button_motion(b)
 
 	_go_button = UiKit.make_button("", true, 212.0, 42.0, 17)
 	add_child(_go_button)

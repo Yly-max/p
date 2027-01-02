@@ -4,87 +4,98 @@ from common import L
 
 
 def b1(c):
-    c.ground(0, 9); c.put(6, 14, "S")
-    c.ground(14, 20); c.ground(24, 27, 14); c.ground(28, 37)
+    # 第一次弹起：弹簧落点前留 3 格助跑，落台宽 7 格
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.ground(11, 17, 12); c.ground(21, 27); c.ground(31, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(9, 8); c.add_c(25, 12); c.add_c(31, 13)
+    c.add_c(8, 8); c.add_c(14, 9); c.add_c(25, 12)
 
 
 def b2(c):
-    c.ground(0, 9); c.put(6, 14, "S")
-    c.ground(12, 22, 11)
-    c.ground(23, 26, 13); c.ground(27, 37)
+    # 高台：弹上 4 格高台，再抬 1 格，最后长落差回到地面
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.ground(10, 15, 11); c.ground(18, 23, 10)
+    c.ground(27, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(9, 8); c.add_c(17, 9); c.add_c(24, 11)
+    c.add_c(8, 8); c.add_c(20, 8); c.add_c(30, 12)
 
 
 def b3(c):
-    c.ground(0, 8)
-    c.hline(10, 14, 13, "="); c.hline(16, 20, 11, "=")
-    c.ground(22, 28, 10); c.ground(29, 37)
+    # 穿云：在单向平台间连续向上穿行，再逐级落回
+    c.ground(0, 6); c.put(4, 14, "S")
+    c.hline(8, 11, 12, "="); c.hline(12, 15, 10, "=")
+    c.ground(18, 23, 9); c.hline(25, 28, 11, "=")
+    c.ground(31, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(12, 11); c.add_c(18, 9); c.add_c(25, 8)
+    c.add_c(8, 8); c.add_c(13, 7); c.add_c(26, 9)
 
 
 def b4(c):
-    c.ground(0, 8); c.put(6, 14, "S")
-    c.ground(13, 16, 14); c.put(14, 13, "S")
-    c.ground(21, 25, 13); c.ground(26, 32, 14); c.ground(33, 39)
-    c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(10, 8); c.add_c(19, 9); c.add_c(28, 11)
+    # 连弹：第一枚弹簧落在 4 格宽落台左侧，留出 2 格助跑踩第二枚弹簧
+    c.ground(0, 5); c.put(4, 14, "S")
+    c.ground(9, 14, 12); c.put(13, 11, "S")
+    c.ground(18, 23, 10); c.ground(27, 39)
+    c.put(2, 14, "P"); c.put(36, 14, "G")
+    c.add_c(7, 8); c.add_c(15, 7); c.add_c(22, 8)
 
 
 def b5(c):
-    c.ground(0, 7)
-    c.hline(9, 12, 13, "="); c.hline(14, 17, 11, "="); c.hline(19, 22, 9, "=")
-    c.solid(24, 8, 6, 2)
-    c.ground(30, 34, 11); c.ground(35, 41)
+    # 云梯：弹簧起步，三级单向平台逐级向上，最后落到右侧高台与地面
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.hline(9, 12, 12, "="); c.hline(13, 16, 10, "="); c.hline(17, 20, 8, "=")
+    c.ground(23, 28, 8); c.ground(32, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
-    c.add_c(10, 11); c.add_c(15, 9); c.add_c(26, 6)
+    c.add_c(8, 8); c.add_c(14, 7); c.add_c(19, 5)
 
 
 def b6(c):
-    c.ground(0, 8); c.put(6, 14, "S")
-    c.hline(10, 13, 9, "=")
-    c.hline(16, 20, 7, "=")
-    c.ground(23, 28, 8); c.ground(29, 37)
+    # 弹与穿：踩弹簧穿过头顶的单向平台，再落回中段高台
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.hline(9, 13, 9, "="); c.hline(15, 18, 9, "=")
+    c.ground(20, 25, 12); c.ground(29, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(9, 8); c.add_c(18, 5); c.add_c(25, 6)
+    c.add_c(8, 8); c.add_c(16, 7); c.add_c(22, 10)
 
 
 def b7(c):
-    c.ground(0, 6)
-    c.hline(9, 12, 14, "="); c.hline(15, 18, 12, "="); c.hline(21, 24, 14, "=")
-    c.ground(27, 31, 13); c.ground(32, 39)
+    # 浮桥：三块单向板逐级抬升横跨深坑
+    c.ground(0, 5)
+    c.hline(8, 11, 14, "="); c.hline(13, 16, 13, "="); c.hline(18, 21, 12, "=")
+    c.ground(24, 30); c.ground(34, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(10, 12); c.add_c(16, 10); c.add_c(28, 11)
+    c.add_c(9, 13); c.add_c(14, 11); c.add_c(19, 10)
 
 
 def b8(c):
-    c.ground(0, 8); c.put(6, 14, "S")
-    c.ground(11, 17, 10); c.hline(19, 22, 9, "=")
-    c.ground(24, 29, 11); c.ground(30, 39)
-    c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(9, 8); c.add_c(20, 7); c.add_c(26, 9)
+    # 高低回旋：弹上高台，沿单向板再上一层，落回中台后第二枚弹簧送你上终点高台
+    c.ground(0, 6); c.put(4, 14, "S")
+    c.ground(9, 13, 12); c.hline(15, 18, 10, "=")
+    c.ground(21, 25, 12); c.put(24, 11, "S")
+    c.ground(29, 33, 11); c.ground(36, 39)
+    c.put(2, 14, "P"); c.put(38, 14, "G")
+    c.add_c(7, 8); c.add_c(16, 7); c.add_c(25, 6)
 
 
 def b9(c):
+    # 2-9 弹珠节拍（修复版）：弹簧落点与下一段全部留出 ≥3 格助跑，两枚弹簧各留 5 格横向余量
     c.ground(0, 6); c.put(4, 14, "S")
-    c.ground(11, 14, 12); c.put(12, 11, "S")
-    c.ground(20, 23, 11); c.hline(26, 29, 10, "=")
-    c.ground(31, 35, 12); c.ground(36, 41)
+    c.ground(9, 13, 12); c.put(12, 11, "S")
+    c.ground(17, 21, 11)
+    c.hline(24, 27, 10, "=")
+    c.ground(30, 34, 12)
+    c.ground(37, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
-    c.add_c(8, 8); c.add_c(17, 7); c.add_c(27, 8)
+    c.add_c(7, 8); c.add_c(19, 10); c.add_c(26, 8)
 
 
 def b10(c):
-    c.ground(0, 8); c.put(6, 14, "S")
-    c.hline(10, 13, 10, "="); c.hline(16, 19, 8, "=")
-    c.ground(21, 26, 8); c.put(24, 7, "S")
-    c.hline(29, 32, 7, "=")
-    c.ground(34, 41, 6)
-    c.put(2, 14, "P"); c.put(39, 5, "G")
-    c.add_c(9, 8); c.add_c(17, 6); c.add_c(30, 5)
+    # 弹力毕业：弹簧 → 高台 → 两级单向云梯 → 顶层终点
+    c.ground(0, 6); c.put(5, 14, "S")
+    c.ground(10, 14, 11)
+    c.hline(16, 19, 9, "="); c.hline(21, 24, 7, "=")
+    c.ground(27, 33, 6)
+    c.put(2, 14, "P"); c.put(31, 5, "G")
+    c.add_c(8, 8); c.add_c(17, 7); c.add_c(22, 5)
 
 
 CHAPTER2 = [

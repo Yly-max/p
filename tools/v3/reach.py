@@ -20,6 +20,7 @@ REQUIRED_C = 3
 PLATFORM_HALF_W = 60.0
 PLATFORM_HALF_H = 8.0
 JUMP_RISE_MARGIN = 8.0
+PLAYER_HALF = 16.0
 
 
 class LevelParseError(Exception):
@@ -255,10 +256,11 @@ def jump_reach(a: dict, b: dict, v: float = JUMP_V, rise_margin: float = JUMP_RI
     if win is None:
         return None
     _t1, t2 = win
+    # 按 32px 主角完整身体计算：起跳中心最多到平台边缘内 16px，落点中心需进入目标平台 16px 以上
     if b["x1"] > a["x2"]:
-        need = b["x1"] - a["x2"]
+        need = (b["x1"] + PLAYER_HALF) - (a["x2"] - PLAYER_HALF)
     elif a["x1"] > b["x2"]:
-        need = a["x1"] - b["x2"]
+        need = (a["x1"] - PLAYER_HALF) - (b["x2"] + PLAYER_HALF)
     else:
         need = 0.0
     # 从单向平台向下穿过更宽松，冰面起跳水平速度视为满速
@@ -322,9 +324,9 @@ def compute_reachability(data: dict):
                         continue
                     _t1, t2 = win
                     if b["x1"] > sx:
-                        need = b["x1"] - sx
+                        need = (b["x1"] + PLAYER_HALF) - sx
                     elif b["x2"] < sx:
-                        need = sx - b["x2"]
+                        need = sx - (b["x2"] - PLAYER_HALF)
                     else:
                         need = 0.0
                     if need <= RUN * t2 + 0.5:

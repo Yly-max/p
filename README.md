@@ -9,18 +9,18 @@
 - 语言：简体中文 / English / 日本語 / 한국어（含寄语与章节尾语）
 - 美术：零外部图片，主角、机关、地形、背景、界面全部由矩形绘制/拼成
 
-![主菜单](screenshots/menu_v25_01_cn.png)
+![主菜单](screenshots/menu_v30_01_cn.png)
 ![角色选择](screenshots/01c_character_orange.png)
 
 ## 下载与发行
 
 仓库：<https://github.com/Yly-max/p>　·　发行版：<https://github.com/Yly-max/p/releases>
 
-| 平台 | 直接下载（v2.5.0） |
+| 平台 | 直接下载（v3.0.0） |
 | --- | --- |
-| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v2.5.0/OrangeRoll.exe) |
-| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v2.5.0/OrangeRoll.apk) |
-| Web 网页版压缩包 | [OrangeRoll-Web.zip](https://github.com/Yly-max/p/releases/download/v2.5.0/OrangeRoll-Web.zip) |
+| Windows 免安装版 | [OrangeRoll.exe](https://github.com/Yly-max/p/releases/download/v3.0.0/OrangeRoll.exe) |
+| Android 安装包 | [OrangeRoll.apk](https://github.com/Yly-max/p/releases/download/v3.0.0/OrangeRoll.apk) |
+| Web 网页版压缩包 | [OrangeRoll-Web.zip](https://github.com/Yly-max/p/releases/download/v3.0.0/OrangeRoll-Web.zip) |
 | 源码（Git） | `git clone https://github.com/Yly-max/p.git` |
 
 构建产物不纳入 Git 仓库，统一以 GitHub Release 附件形式发行；`build/Web/` 可从源码按下方导出命令重新生成。
@@ -52,10 +52,11 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 7. **继续游戏**：主菜单首按钮直接显示下一关编号与名称，一键回到上次进度。
 8. **Godot 原生能力**：Tween 动效、程序化合成音效与 BGM（`AudioManager` 随章节切换舒缓/主旋律）、相机震屏、矩形粒子、ConfigFile 存档、Time 日期系统、InputMap 键盘/手柄/触屏重绑定、动态主题色。
 9. **每日签到（v2.1 新增）**：累计签到天数永不清零；断签不丢累计奖励，可使用里程碑赠送的「补签卡」补最近 3 天漏签。每天签到可得一句「今日赠语」，累计 1 / 3 / 7 / 14 / 21 / 30 天解锁 6 枚限定徽章、补签卡与 4 款限定角色配色（琥珀铜 / 极光碧 / 星云洋红 / 星轨青柠），所有奖励写入 `user://save.cfg`。
-10. **中途检查点与关卡打磨（v2.2–v2.3）**：在后半程 **21 个多机关/长关卡**的安全地面增设检查点旗 `K`（自动避开锯齿与平台轨迹，全部通过真实死亡重生→静置→通关验证）。修正 3 处贴头锯齿与 1 处宝石压轨道陷阱；踩下开关开闸时 HUD 弹出独立闸门图标徽章，与检查点小旗徽章区分（v2.5 起均为零文字细线反馈）。
-11. **「纸与方 · 悬方」画廊式排版（v2.5 去除俗套装饰）**：整张暖纸底，右侧只剩一幅倾斜浅沙纸面与一根细吊线悬着的放大橙色主角方（柔和投影、极慢轻摆，点击翻转回应），没有光圈、刻度、LED、括号、点阵等仪表盘零件；左侧是瑞士排版式大标题、一条深墨平涂主操作条（右端细线隔出下一关编号）、2×3 细线短签导航与一条 2px 进度细线，主题色票收成右下角 8 枚极小色点。闯关 HUD 不再有深色块与图标贴纸：墨色数字直接浮在关卡上，关卡号下是一道到终点的进度细线，收集品是 3 枚小方，检查点/开闸反馈是顶部一道极细青/橙色线；暂停面板与选关卡片同步改为暖纸 + 细线，触屏键改为细线箭头。
-12. **关卡视觉丰富（v2.3 新增）**：6 个章节各有专属远景几何风貌（阶梯方框、弹力方环、锋芒锯齿线、流转冰晶菱形、折跃门框折线、归途星芒坐标）与带窗格镂空的几何建筑群、柔和天光光束；主角增加高速运动方块拖影，终点门增加雷达扩散方环与上升光点。全部为纯视觉增强，零物理改动。
-13. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 移植并保留 `#002` 按钮弹性、`#039` 选关滑动指示与交错入场、`#372` 进度条（结算）、`#379` 生长火苗连签、`#386` 徽章解锁与翻面（签到徽章与结算星级）、`#093` 庆祝彩带、`#435` 弹簧 Toast（主菜单提示）；保留矩形几何造型与动态主题色，源码与说明均标注 MIT License。
+10. **中途检查点与关卡打磨（v2.2–v3.0）**：在 **20 个多机关/长关卡**的安全地面设置检查点旗 `K`（自动避开尖刺、锯齿与移动平台扫掠区，全部通过真实死亡重生→静置→通关验证）。踩下开关开闸时 HUD 弹出独立闸门图标徽章，与检查点小旗徽章区分（v3.0 起为零文字白色圆角图标徽章）。
+11. **「Porcelain Studio」大厂圆角界面 + 全新冷瓷皮肤（v3.0）**：右侧回归原版母题——平台地面、原地轻跳翻滚的橙色主角与三枚悬浮收集品，升级为深墨蓝圆角展示舱（玻璃高光主角、主题色柔光、软阴影、玻璃色票坞一键换色）；左侧为冷瓷白底上的大厂式排版：圆角主操作按钮（带关卡胶囊）、2×3 白色圆角功能卡、圆角胶囊进度条与两次点击的数字摘要。**所有按钮（主菜单、选关页签与卡片、暂停、帮助、改键、签到、角色、结算、触屏键）统一挂载 Lucian #002 动效令牌：悬停放大 1.032、按下缩至 0.958、松手弹性回弹**；HUD 改为白色玻璃关卡胶囊 + 圆角进度条 + 圆角收集小方 + 无文字圆角图标徽章；选关、暂停、结算、签到与角色页统一冷瓷白/墨蓝/主题色新皮肤，关卡背景按主题呈现天蓝/薄荷/薰衣草/蜜桃/落日的清爽色相。
+12. **60 关全部重设计（v3.0 关卡 2.0）**：修正离线可达模型忽略 32px 主角身位的问题（2-9 两次弹簧跳此前余量为零/负、实测不可达），按「引入 → 发展 → 变化 → 收束」重写 6 章 60 关：普通跳缺口 ≤4 格、上台阶只抬 1–2 格、弹簧落点横向余量 ≥5 格并预留 2–3 格助跑、闸门加高为 4 格无法跳过；每关 3 枚收集品、20 个安全检查点（闸门关不放在需要回穿传送门踩开关的关卡），离线求解 60/60 与实机机器人逐关验证。
+13. **关卡视觉丰富（v2.3 新增）**：6 个章节各有专属远景几何风貌（阶梯方框、弹力方环、锋芒锯齿线、流转冰晶菱形、折跃门框折线、归途星芒坐标）与带窗格镂空的几何建筑群、柔和天光光束；主角增加高速运动方块拖影，终点门增加雷达扩散方环与上升光点。全部为纯视觉增强，零物理改动。
+14. **Lucian UX/UI 动效移植**：按 [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) 移植并保留 `#002` 按钮弹性、`#039` 选关交错入场与卡片切换、`#372` 进度条（结算）、`#379` 生长火苗连签、`#386` 徽章解锁与翻面（签到徽章与结算星级）、`#093` 庆祝彩带、`#435` 弹簧 Toast（主菜单提示）；保留矩形几何造型与动态主题色，源码与说明均标注 MIT License。
 
 ![结算与寄语](screenshots/05_result.png)
 ![寄语册](screenshots/07_journal.png)
@@ -71,7 +72,7 @@ Web：把 `build/Web/` 里的全部文件上传到任意静态托管平台，以
 | 第五章 · 折跃 | 传送门与开关闸门，空间与因果谜题 | 门之彼端、上层密室、开关、双闸一门、折跃毕业 |
 | 第六章 · 归途 | 全机关精炼综合与收束 | 回望、双线、时差、静默、抵达 |
 
-![选关](screenshots/level_select_v25.png)
+![选关](screenshots/level_select_v30.png)
 ![第三章选关](screenshots/03_level_select_ch3.png)
 ![终章选关](screenshots/03_level_select_ch6.png)
 
@@ -180,7 +181,7 @@ python "D:/Godot/p/tests/level_solver.py"
 ```
 
 - Windows：`build/OrangeRoll.exe`，单文件，双击即可运行。
-- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v2.5.0（versionCode 9），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
+- Android：`build/OrangeRoll.apk`，`com.workbuddy.orangeroll` v3.0.0（versionCode 10），调试签名，arm64-v8a，minSdk 24 / targetSdk 36。
 - Web：`build/Web/`（`index.html` + `.wasm` + `.pck` 等）。
 
 ## 已知边界

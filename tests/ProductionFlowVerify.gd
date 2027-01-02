@@ -78,6 +78,7 @@ func _run() -> void:
 
 
 func _verify_checkpoint_level(idx: int) -> void:
+	print("[PROD] L%d 开始" % (idx + 1))
 	_release()
 	GameManager.current_level_index = idx
 	GameManager.has_checkpoint = false
@@ -148,6 +149,7 @@ func _verify_checkpoint_level(idx: int) -> void:
 	_check(not p.dead and absf(p.global_position.y - start_y) < 6.0, "L%d 检查点静置 2.5s 应安全不动（dead=%s dy=%.1f）" % [idx + 1, str(p.dead), p.global_position.y - start_y])
 
 	# 从检查点用 Bot A* 尝试通关（验证检查点不会把玩家困在已关闭闸门之后）
+	print("[PROD] L%d 重生静置通过，开始从检查点通关" % (idx + 1))
 	GameManager.auto_respawn_enabled = false
 	var planner = PlannerScript.new()
 	planner.setup_from_level(root.level_data, root)
@@ -181,7 +183,14 @@ func _verify_checkpoint_level(idx: int) -> void:
 			s.spring_launched = p.spring_launched; s.on_ice = p._on_ice
 			s.pcd = p.portal_cooldown; s.jbuf = p.jump_buffer_timer
 			s.t = sim_clock
-			var plan: Array = search.find_path(planner, s, "goal", Rect2(), 480)
+			# 重生后闸门会回到关闭状态：若闸门未开，先让机器人去找开关（可能要先穿传送门），再直奔终点
+			var gates_open: bool = planner.gate_rects.size() == 0 or _gates_open_live(root)
+			s.gates = 1 if gates_open else 0
+			var plan: Array = []
+			if not gates_open:
+				plan = search.find_path(planner, s, "switch", Rect2(), 420)
+			if plan.is_empty():
+				plan = search.find_path(planner, s, "goal", Rect2(), 480)
 			if plan.is_empty():
 				var dir := 1 if planner.goal_pos.x > p.global_position.x else -1
 				plan = [(1 if dir < 0 else 2), (1 if dir < 0 else 2), (1 if dir < 0 else 2) | 4 | 8]
@@ -221,3 +230,17 @@ func _verify_checkpoint_level(idx: int) -> void:
 
 var _exec_window: Array = []
 var _exec_i := 0
+
+
+func _gates_open_live(root) -> bool:
+	var entities = root.get_node_or_null("Entities")
+	if entities == null:
+		return false
+	var found := false
+	for n in entities.get_children():
+		var sc = n.get_script()
+		if sc != null and str(sc.resource_path).ends_with("Gate.gd"):
+			found = true
+			if not bool(n.get("is_open")):
+				return false
+	return found

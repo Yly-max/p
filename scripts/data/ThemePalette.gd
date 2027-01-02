@@ -1,27 +1,27 @@
 extends RefCounted
-## 主题调色板：由主角颜色推导出整套界面与场景配色（描边、高光、按钮、背景等）。
+## 主题调色板 v3.0「Porcelain」：冷瓷白底 + 墨蓝文字 + 角色主题色点缀；关卡背景按主题采用清爽的冷/暖色相。
 
-const EYE := Color("#2A1A12")
-const PAPER := Color("#FFF7EC")
-const PAPER_WARM := Color("#FFFBF4")
+const EYE := Color("#0B1220")
+const PAPER := Color("#EEF2F8")
+const PAPER_WARM := Color("#FFFFFF")
 
 
-## 由主角主体色生成完整调色板字典。
+## 由主角主体色生成完整调色板字典（主体色本身保持不变，只重设中性面与底纹）。
 static func from_body(body: Color) -> Dictionary:
 	var h := body.h
 	var s := body.s
 	var v := body.v
-	var outline := Color.from_hsv(h, clampf(s * 0.92 + 0.06, 0.0, 1.0), maxf(v * 0.60, 0.16))
-	var highlight := body.lerp(Color.WHITE, 0.42)
-	var hover := body.lightened(0.12)
-	var pressed := body.darkened(0.12)
-	var dark := Color.from_hsv(h, clampf(s * 0.96, 0.0, 1.0), maxf(v * 0.50, 0.14))
-	var light := body.lerp(Color.WHITE, 0.54)
-	var pale := body.lerp(PAPER, 0.84)
-	var pale2 := body.lerp(PAPER, 0.70)
-	var bg := Color.WHITE.lerp(body, 0.10)
-	var cream := PAPER_WARM.lerp(body, 0.035)
-	var fg := EYE if body.get_luminance() > 0.42 else Color("#FFF7EC")
+	var outline := Color.from_hsv(h, clampf(s * 0.90 + 0.04, 0.0, 1.0), maxf(v * 0.58, 0.16))
+	var highlight := body.lerp(Color.WHITE, 0.45)
+	var hover := body.lightened(0.10)
+	var pressed := body.darkened(0.10)
+	var dark := Color.from_hsv(h, clampf(s * 0.95, 0.0, 1.0), maxf(v * 0.50, 0.14))
+	var light := body.lerp(Color.WHITE, 0.56)
+	var pale := PAPER.lerp(body, 0.07)
+	var pale2 := Color("#E2E8F2").lerp(body, 0.12)
+	var bg := Color("#EEF3FC").lerp(body, 0.018)
+	var cream := Color("#FFFFFF").lerp(body, 0.008)
+	var fg := EYE if body.get_luminance() > 0.42 else Color("#F8FAFC")
 	return {
 		"body": body, "outline": outline, "highlight": highlight,
 		"hover": hover, "pressed": pressed, "dark": dark, "light": light,
@@ -29,23 +29,25 @@ static func from_body(body: Color) -> Dictionary:
 	}
 
 
-## 关卡背景配色：以主角主题色为基准色相，按关卡主题名做小幅色相偏移与明度层次。
+## 关卡背景配色：每个主题有明确的色相归属（天蓝/薄荷/薰衣草/蜜桃/落日），只保留 28% 角色主题色相。
 static func level_background(theme_name: String, accent: Color) -> Dictionary:
-	# [色相偏移, 底色饱和, 远景饱和, 近景饱和, 装饰饱和, 底色明度, 远景明度, 近景明度]
-	var presets := {
-		"cream": [-0.012, 0.20, 0.30, 0.46, 0.10, 0.98, 0.94, 0.90],
-		"sky": [-0.040, 0.24, 0.32, 0.46, 0.14, 0.975, 0.93, 0.88],
-		"mint": [0.035, 0.24, 0.30, 0.46, 0.12, 0.975, 0.93, 0.88],
-		"lavender": [0.075, 0.24, 0.30, 0.44, 0.13, 0.97, 0.92, 0.87],
-		"peach": [0.018, 0.26, 0.34, 0.50, 0.10, 0.975, 0.93, 0.88],
-		"sunset": [-0.028, 0.32, 0.42, 0.56, 0.12, 0.97, 0.91, 0.86],
+	var targets := {
+		"cream": [0.090, 0.075, 0.12, 0.20],
+		"sky": [0.580, 0.080, 0.13, 0.22],
+		"mint": [0.440, 0.085, 0.13, 0.22],
+		"lavender": [0.755, 0.085, 0.13, 0.21],
+		"peach": [0.040, 0.090, 0.14, 0.24],
+		"sunset": [0.975, 0.100, 0.15, 0.26],
 	}
-	var p: Array = presets.get(theme_name, presets["cream"])
-	var h := fposmod(accent.h + float(p[0]), 1.0)
+	var p: Array = targets.get(theme_name, targets["cream"])
+	var th: float = float(p[0])
+	var bh := accent.h
+	var dh := fposmod(th - bh + 0.5, 1.0) - 0.5
+	var h := fposmod(bh + dh * 0.74, 1.0)
 	var s := clampf(accent.s, 0.35, 1.0)
 	return {
-		"bg": Color.from_hsv(h, s * float(p[1]), float(p[5])),
-		"far": Color.from_hsv(h, s * float(p[2]), float(p[6])),
-		"near": Color.from_hsv(h, s * float(p[3]), float(p[7])),
-		"accent": Color.from_hsv(h, s * float(p[4]), 1.0),
+		"bg": Color.from_hsv(h, s * float(p[1]) * 0.72, 0.975),
+		"far": Color.from_hsv(h, s * float(p[2]) * 0.78, 0.930),
+		"near": Color.from_hsv(h, s * float(p[3]) * 0.82, 0.870),
+		"accent": Color.from_hsv(h, s * 0.20, 1.0),
 	}

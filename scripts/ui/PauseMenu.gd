@@ -1,5 +1,5 @@
 extends Control
-## 暂停菜单 v2.5「纸与方」：一张暖纸卡片 + 墨色标题与细线短签，无图标贴纸。
+## 暂停菜单 v3.0「Porcelain」：白色圆角卡片 + 主题色主按钮与圆角卡片按钮，全部带 scale 反馈。
 
 signal resume_requested
 signal retry_requested
@@ -36,11 +36,16 @@ func _build() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var panel := UiKit.make_panel(UiKit.C_BG.lightened(0.012), UiKit.C_ACCENT_PALE_2, 1, 36.0)
+	var panel := UiKit.make_panel(UiKit.C_CREAM, Color(0.06, 0.09, 0.16, 0.08), 1, 32.0)
+	var psb := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	psb.set_corner_radius_all(26)
+	psb.shadow_size = 34
+	psb.shadow_color = Color(0.04, 0.07, 0.13, 0.22)
+	psb.shadow_offset = Vector2(0, 14)
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	box.add_theme_constant_override("separation", 10)
 	box.custom_minimum_size.x = 360.0
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(box)
@@ -51,9 +56,6 @@ func _build() -> void:
 	_level_label = UiKit.make_label("", 13, UiKit.C_MUTED, true)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_level_label)
-	box.add_child(UiKit.make_spacer(Vector2(0, 12)))
-	var rule := UiKit.make_rect(UiKit.C_ACCENT_PALE_2, Vector2(360, 1))
-	box.add_child(rule)
 	box.add_child(UiKit.make_spacer(Vector2(0, 8)))
 
 	_continue_button = _make_pbtn(I18n.t("mc_go_short"), "primary")
@@ -77,16 +79,15 @@ func _make_pbtn(txt: String, variant: String) -> Button:
 	var b := MenuCleanButton.new()
 	b.text = txt
 	b.variant = variant
-	b.content_mode = "row" if variant == "primary" else "line"
-	b.font_size = 18
-	b.custom_minimum_size = Vector2(360, 50)
+	b.content_mode = "row"
+	b.font_size = 17
+	b.custom_minimum_size = Vector2(360, 52)
 	return b
 
 
 func open(level_title: String) -> void:
 	_level_label.text = level_title
 	visible = true
-	_continue_button.call_deferred("grab_focus")
 
 
 func close() -> void:

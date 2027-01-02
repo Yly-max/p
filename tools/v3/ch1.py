@@ -4,80 +4,78 @@ from common import L
 
 
 def b1(c):
-    c.ground(0, 7); c.ground(8, 10, 14); c.ground(11, 13)
-    c.ground(18, 23); c.ground(24, 27, 13); c.ground(28, 33)
+    c.ground(0, 5); c.ground(8, 12); c.ground(13, 20, 14); c.ground(21, 24)
+    c.ground(28, 33)
     c.put(2, 14, "P"); c.put(31, 14, "G")
-    c.add_c(9, 12); c.add_c(16, 11); c.add_c(25, 11)
+    c.add_c(7, 12); c.add_c(17, 12); c.add_c(26, 11)
 
 
 def b2(c):
-    c.ground(0, 6); c.ground(7, 10, 14); c.ground(11, 14, 13)
-    c.ground(15, 20, 13); c.ground(21, 24, 14); c.ground(25, 35)
+    c.ground(0, 5); c.ground(8, 12, 14); c.ground(13, 16, 13)
+    c.ground(20, 25); c.ground(29, 35)
     c.put(2, 14, "P"); c.put(33, 14, "G")
-    c.add_c(9, 12); c.add_c(17, 11); c.add_c(23, 12)
+    c.add_c(7, 12); c.add_c(14, 11); c.add_c(27, 11)
 
 
 def b3(c):
-    c.ground(0, 6); c.ground(9, 13); c.ground(16, 20); c.ground(23, 28); c.ground(31, 37)
+    c.ground(0, 5); c.ground(9, 13); c.ground(17, 21); c.ground(25, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(7, 11); c.add_c(14, 11); c.add_c(29, 11)
+    c.add_c(7, 12); c.add_c(15, 12); c.add_c(23, 12)
 
 
 def b4(c):
-    c.ground(0, 6)
-    c.solid(9, 14, 3, 2); c.solid(15, 13, 3, 3); c.solid(21, 14, 3, 2)
-    c.ground(27, 37)
+    c.ground(0, 5)
+    c.solid(9, 14, 4, 4); c.solid(16, 13, 4, 5); c.solid(22, 12, 4, 6)
+    c.ground(29, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(10, 12); c.add_c(16, 11); c.add_c(22, 12)
+    c.add_c(7, 12); c.add_c(14, 11); c.add_c(20, 9)
 
 
 def b5(c):
-    c.ground(0, 5)
-    c.ground(6, 7, 14); c.ground(8, 9, 13); c.ground(10, 13, 12)
-    c.ground(14, 15, 13); c.ground(16, 17, 14)
-    c.ground(18, 24); c.ground(25, 28, 14); c.ground(29, 37)
-    c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(11, 10); c.add_c(20, 13); c.add_c(26, 12)
+    c.ground(0, 4); c.ground(7, 9, 14); c.ground(10, 12, 13); c.ground(13, 15, 12)
+    c.ground(16, 18, 13); c.ground(19, 21, 14); c.ground(24, 27)
+    c.ground(31, 39)
+    c.put(2, 14, "P"); c.put(37, 14, "G")
+    c.add_c(6, 12); c.add_c(14, 10); c.add_c(25, 13)
 
 
 def b6(c):
-    c.ground(0, 6)
-    for i in range(4):
-        c.ground(7 + i * 3, 9 + i * 3, 14 - i)
-    c.ground(19, 25, 11); c.ground(28, 31, 14); c.ground(32, 39)
+    c.ground(0, 4); c.ground(5, 7, 14); c.ground(8, 10, 13); c.ground(11, 13, 12)
+    c.ground(14, 16, 11); c.ground(21, 27); c.ground(31, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(12, 9); c.add_c(22, 9); c.add_c(29, 12)
+    c.add_c(6, 12); c.add_c(12, 10); c.add_c(24, 12)
 
 
 def b7(c):
-    c.ground(0, 6)
-    c.hline(9, 12, 14, "="); c.hline(14, 17, 12, "="); c.hline(19, 22, 10, "=")
-    c.solid(24, 9, 5, 2)
-    c.ground(29, 33, 13); c.ground(34, 39)
+    c.ground(0, 5)
+    c.hline(8, 11, 13, "="); c.hline(12, 15, 11, "="); c.hline(16, 19, 9, "=")
+    c.solid(22, 9, 5, 9)
+    c.ground(30, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(10, 12); c.add_c(15, 10); c.add_c(26, 7)
+    c.add_c(10, 11); c.add_c(17, 7); c.add_c(28, 11)
 
 
 def b8(c):
-    c.ground(0, 6); c.ground(10, 13, 14); c.ground(17, 22); c.ground(26, 29, 14); c.ground(33, 39)
+    c.ground(0, 5); c.solid(9, 14, 2, 4)
+    c.ground(15, 20); c.ground(23, 26); c.ground(30, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(8, 11); c.add_c(19, 13); c.add_c(31, 11)
+    c.add_c(7, 12); c.add_c(12, 10); c.add_c(28, 11)
 
 
 def b9(c):
-    c.ground(0, 5); c.ground(6, 9, 14); c.ground(10, 13, 13)
-    c.ground(17, 20, 13); c.solid(23, 14, 3, 2); c.ground(27, 30, 14); c.ground(31, 39)
-    c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(11, 11); c.add_c(18, 11); c.add_c(28, 12)
+    c.ground(0, 4); c.ground(6, 9, 14); c.ground(10, 12, 13); c.ground(13, 15, 14)
+    c.ground(19, 23); c.ground(25, 28, 14); c.ground(29, 31, 13)
+    c.ground(35, 41)
+    c.put(2, 14, "P"); c.put(39, 14, "G")
+    c.add_c(5, 12); c.add_c(11, 10); c.add_c(33, 11)
 
 
 def b10(c):
-    c.ground(0, 5); c.ground(9, 12, 14)
-    c.solid(16, 12, 4, 4); c.ground(20, 23, 13)
-    c.hline(26, 29, 11, "=")
-    c.ground(31, 34, 14); c.ground(35, 41)
+    c.ground(0, 4); c.ground(7, 9, 14); c.ground(12, 14, 13)
+    c.ground(18, 20, 14); c.ground(24, 27)
+    c.hline(30, 33, 13, "="); c.ground(36, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
-    c.add_c(10, 12); c.add_c(17, 10); c.add_c(27, 9)
+    c.add_c(5, 12); c.add_c(11, 11); c.add_c(29, 11)
 
 
 CHAPTER1 = [

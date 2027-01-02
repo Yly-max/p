@@ -4,88 +4,108 @@ from common import L, auto_k
 
 
 def b1(c):
-    c.ground(0, 5)
-    c.ground(6, 15, 15, "I")
-    c.ground(16, 18); c.ground(22, 27); c.ground(28, 37)
+    # 薄冰：8 格长冰面后接 6 格实心缓冲地，再面对 3 格缺口
+    c.ground(0, 4); c.ground(5, 12, 15, "I")
+    c.ground(13, 18); c.ground(22, 28); c.ground(31, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(10, 13); c.add_c(20, 11); c.add_c(30, 13)
+    c.add_c(8, 13); c.add_c(16, 13); c.add_c(25, 12)
 
 
 def b2(c):
+    # 脆桥：5 格碎裂桥横跨深坑，桥两端都是实心缓冲
     c.ground(0, 7)
-    for x in range(8, 14): c.set(x, 15, "B")
-    c.ground(14, 20); c.ground(24, 29, 14); c.ground(30, 39)
+    for x in range(8, 13):
+        c.set(x, 15, "B")
+    c.ground(13, 20); c.ground(24, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(11, 13); c.add_c(21, 12); c.add_c(26, 12)
+    c.add_c(4, 13); c.add_c(17, 13); c.add_c(22, 11)
 
 
 def b3(c):
-    c.ground(0, 5); c.ground(6, 17, 15, "I")
-    c.ground(18, 20); c.set(19, 14, "^")
-    c.ground(21, 24, 13); c.ground(25, 29, 14); c.ground(30, 37)
+    # 冰面急停：滑过 10 格冰面，在尽头 2 格尖刺前提前起跳
+    c.ground(0, 4); c.ground(5, 14, 15, "I")
+    c.ground(15, 16); c.set(15, 14, "^"); c.set(16, 14, "^")
+    c.ground(17, 24); c.ground(27, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(12, 13); c.add_c(22, 11); c.add_c(27, 12)
+    c.add_c(9, 13); c.add_c(13, 12); c.add_c(21, 12)
 
 
 def b4(c):
+    # 渡船：水平往返平台跨过 9 格深谷，两端 1 格以内即可登船
     c.ground(0, 7)
-    c.platform(10, 14, 19, 14, 85)
-    c.ground(21, 26); c.ground(30, 37)
+    c.platform(10, 14, 19, 14, 95)
+    c.ground(21, 28); c.ground(32, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(18, 13); c.add_c(23, 13); c.add_c(32, 13)
+    c.add_c(12, 12); c.add_c(24, 13); c.add_c(30, 11)
     auto_k(c)
 
+
 def b5(c):
+    # 升降：垂直升降台把主角送上 5 格高的平台
     c.ground(0, 8)
     c.platform(7, 14, 7, 10, 85)
-    c.ground(9, 17, 10)
-    c.hline(19, 22, 9, "="); c.ground(24, 29, 9); c.ground(30, 37)
+    c.ground(9, 16, 10); c.hline(18, 21, 9, "=")
+    c.ground(24, 30, 9); c.ground(31, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(7, 11); c.add_c(13, 8); c.add_c(26, 7)
+    c.add_c(7, 9); c.add_c(12, 8); c.add_c(26, 7)
+    auto_k(c)
 
 
 def b6(c):
-    c.ground(0, 5); c.ground(6, 11, 15, "I")
-    for x in range(12, 16): c.set(x, 15, "B")
-    c.ground(16, 20); c.ground(21, 26, 15, "I")
-    c.ground(27, 37)
+    # 碎冰节拍：冰面顺势冲上碎裂桥，再接一段冰面，最后实心地面刹停
+    c.ground(0, 4); c.ground(5, 10, 15, "I")
+    for x in range(11, 15):
+        c.set(x, 15, "B")
+    c.ground(15, 20, 15, "I"); c.ground(21, 27)
+    c.ground(31, 37)
     c.put(2, 14, "P"); c.put(35, 14, "G")
-    c.add_c(9, 13); c.add_c(14, 13); c.add_c(23, 13)
+    c.add_c(3, 13); c.add_c(17, 13); c.add_c(24, 13)
 
 
 def b7(c):
+    # 斜行：斜向升降平台边升边移，落点直接对齐高台
     c.ground(0, 6)
-    c.platform(8, 14, 15, 11, 80)
-    c.ground(17, 23, 11); c.ground(27, 31, 13); c.ground(32, 39)
+    c.platform(8, 14, 14, 9, 80)
+    c.ground(16, 21, 9); c.hline(23, 26, 10, "=")
+    c.ground(28, 39)
     c.put(2, 14, "P"); c.put(37, 14, "G")
-    c.add_c(11, 11); c.add_c(20, 9); c.add_c(29, 11)
+    c.add_c(11, 11); c.add_c(18, 7); c.add_c(24, 8)
     auto_k(c)
 
+
 def b8(c):
+    # 冰上弹射：弹簧直接把你送上一段 10 格长冰面，顺势滑下两级台地
     c.ground(0, 6); c.put(5, 14, "S")
-    c.ground(12, 19, 15, "I")
-    c.ground(20, 24, 13); c.ground(25, 29, 14); c.ground(30, 38)
+    c.ground(10, 19, 12, "I")
+    c.ground(23, 29, 14); c.ground(32, 38)
     c.put(2, 14, "P"); c.put(36, 14, "G")
-    c.add_c(8, 8); c.add_c(16, 13); c.add_c(27, 12)
+    c.add_c(8, 8); c.add_c(14, 10); c.add_c(26, 12)
 
 
 def b9(c):
+    # 双轨换乘：两艘渡船与中间安全岛，换乘也是前进
     c.ground(0, 6)
-    c.platform(9, 14, 16, 14, 95)
-    c.ground(18, 21); c.platform(24, 14, 31, 14, 105)
-    c.ground(33, 40)
+    c.platform(9, 14, 15, 14, 105)
+    c.ground(17, 21)
+    c.platform(24, 14, 30, 14, 105)
+    c.ground(32, 40)
     c.put(2, 14, "P"); c.put(38, 14, "G")
     c.add_c(12, 12); c.add_c(19, 13); c.add_c(27, 12)
     auto_k(c)
 
+
 def b10(c):
-    c.ground(0, 5); c.ground(6, 11, 15, "I")
-    for x in range(12, 16): c.set(x, 15, "B")
-    c.ground(16, 19)
+    # 流转毕业：冰面 → 碎裂桥 → 升降台 → 单向云板 → 地面终点
+    c.ground(0, 4); c.ground(5, 10, 15, "I")
+    for x in range(11, 15):
+        c.set(x, 15, "B")
+    c.ground(15, 19)
     c.platform(18, 14, 18, 10, 85)
-    c.ground(21, 28, 10); c.ground(29, 33, 13); c.ground(34, 41)
+    c.ground(20, 26, 10)
+    c.hline(29, 32, 11, "=")
+    c.ground(35, 41)
     c.put(2, 14, "P"); c.put(39, 14, "G")
-    c.add_c(9, 13); c.add_c(24, 8); c.add_c(31, 11)
+    c.add_c(7, 13); c.add_c(17, 13); c.add_c(23, 8)
     auto_k(c)
 
 

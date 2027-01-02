@@ -9,22 +9,22 @@ const LucianMotion = preload("res://scripts/ui/LucianMotion.gd")
 ## Lucian UX/UI Prompt #372 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#372
 ## Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 
-static var C_BG := Color("#FFF3E0")
-static var C_CREAM := Color("#FFF5E8")
+static var C_BG := Color("#F1F5FB")
+static var C_CREAM := Color("#FFFFFF")
 static var C_ORANGE := Color("#FF8A1F")
 static var C_ORANGE_HOVER := Color("#FF9D45")
 static var C_ORANGE_PRESSED := Color("#E67610")
 static var C_ORANGE_DARK := Color("#8F4F04")
 static var C_ORANGE_LIGHT := Color("#FFC46B")
-static var C_ACCENT_PALE := Color("#FBE5C8")
-static var C_ACCENT_PALE_2 := Color("#F6D7B0")
-static var C_ACCENT_FG := Color("#2A1A12")
-const C_SLATE := Color("#2D3A4B")
-const C_SLATE_LIGHT := Color("#4C6078")
-const C_SLATE_DARK := Color("#1E2836")
-const C_TEXT := Color("#2A1A12")
-const C_TEXT_LIGHT := Color("#FFF3E0")
-const C_MUTED := Color("#7D7368")
+static var C_ACCENT_PALE := Color("#F0ECEB")
+static var C_ACCENT_PALE_2 := Color("#E5E8EE")
+static var C_ACCENT_FG := Color("#0B1220")
+const C_SLATE := Color("#1E293B")
+const C_SLATE_LIGHT := Color("#475569")
+const C_SLATE_DARK := Color("#0B1220")
+const C_TEXT := Color("#0F172A")
+const C_TEXT_LIGHT := Color("#F8FAFC")
+const C_MUTED := Color("#64748B")
 const C_RED := Color("#E63946")
 const C_RED_DARK := Color("#8D1B26")
 const C_YELLOW := Color("#FFD23F")
@@ -140,14 +140,14 @@ static func make_button(text: String, primary: bool = false, min_width: float = 
 	var fg: Color
 	var fg_hover: Color
 	var fg_pressed: Color
-	var fg_disabled := Color("#8F8578")
+	var fg_disabled := Color("#94A3B8")
 
 	if primary:
 		normal = make_style_box(C_ORANGE, C_ORANGE_DARK, 2, 24.0, 12.0)
 		hover = make_style_box(C_ORANGE_HOVER, C_ORANGE_DARK, 2, 24.0, 12.0)
 		pressed = make_style_box(C_ORANGE_PRESSED, C_ORANGE_DARK, 2, 24.0, 12.0)
 		focus = make_style_box(Color(0, 0, 0, 0), C_CREAM, 3, 24.0, 12.0)
-		disabled = make_style_box(Color("#D9CFC2"), Color("#B8AC9C"), 2, 24.0, 12.0)
+		disabled = make_style_box(Color("#E2E8F0"), Color("#CBD5E1"), 2, 24.0, 12.0)
 		fg = C_TEXT
 		fg_hover = C_TEXT
 		fg_pressed = C_TEXT
